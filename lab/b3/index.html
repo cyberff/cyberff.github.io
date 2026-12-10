@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>세무사무소 고객 안내 자동화 — HQL</title>
+<meta name="description" content="세무·회계사무소의 신고 기한 안내, 자료 요청 체크리스트 발송, 미제출 리마인드를 자동화하는 서비스 (실험 시안)">
+<style>
+:root{
+  --paper:#EEF1EC; --sheet:#F8FAF6; --ink:#1C2620; --ink-soft:#4A5850; --rule:#C7CFC5;
+  --ok:#2F6F4E; --ok-wash:#DCEBDF; --wait:#9A6200; --wait-wash:#F3E6CC; --focus:#2F6F4E;
+  --field:#FFFFFF;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#141A16; --sheet:#1B231E; --ink:#E4EAE3; --ink-soft:#A9B6AC; --rule:#33403A;
+    --ok:#7CC69A; --ok-wash:#1F3A2B; --wait:#E3AE55; --wait-wash:#3A2E17; --focus:#7CC69A;
+    --field:#111712;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141A16; --sheet:#1B231E; --ink:#E4EAE3; --ink-soft:#A9B6AC; --rule:#33403A;
+  --ok:#7CC69A; --ok-wash:#1F3A2B; --wait:#E3AE55; --wait-wash:#3A2E17; --focus:#7CC69A;
+  --field:#111712;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:1.0625rem;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.preview-bar{background:var(--wait-wash);color:var(--wait);font-size:.9rem;padding:8px 16px;text-align:center;font-weight:600}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0}
+.mark{font-weight:800;letter-spacing:-.01em;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--wait-wash);color:var(--wait);border:1px solid var(--wait)}
+.top nav a{font-weight:500;text-decoration:none;margin-left:16px}
+.top nav a:hover{text-decoration:underline}
+@media (max-width:420px){.top nav a.opt{display:none}}
+
+.hero{display:grid;grid-template-columns:1fr;gap:36px;padding:32px 0 56px}
+@media (min-width:880px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding:64px 0 88px}}
+.eyebrow{font-weight:700;color:var(--ok);font-size:.95rem;margin:0 0 10px}
+h1{font-size:clamp(1.9rem,5vw,3.1rem);line-height:1.18;letter-spacing:-.02em;font-weight:800;margin:0 0 18px;max-width:18ch}
+.lede{font-size:1.15rem;color:var(--ink-soft);max-width:44ch;margin:0 0 26px}
+.cta{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);font-weight:700;font-size:1.02rem;padding:13px 22px;border-radius:999px;text-decoration:none;border:0;font-family:inherit}
+.btn:hover{background:var(--ok)}
+.btn[disabled]{background:var(--rule);color:var(--ink-soft);cursor:not-allowed}
+.fine{font-size:.93rem;color:var(--ink-soft)}
+
+/* mock board */
+.mock{margin:0;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;overflow:hidden;font-size:.9rem}
+.mock .tab{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rule);color:var(--ink-soft);font-size:.88rem}
+.mock .label{font-weight:700;color:var(--wait);background:var(--wait-wash);padding:1px 8px;border-radius:999px;white-space:nowrap}
+.mock table{width:100%;border-collapse:collapse}
+.mock th,.mock td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.mock th{font-weight:600;color:var(--ink-soft);font-size:.84rem}
+.st{display:inline-block;padding:0 8px;border-radius:999px;white-space:nowrap;font-size:.82rem;font-weight:600}
+.st.ok{background:var(--ok-wash);color:var(--ok)}
+.st.wait{background:var(--wait-wash);color:var(--wait)}
+.st.mute{background:transparent;color:var(--ink-soft);border:1px solid var(--rule)}
+.mock .bubble{margin:12px 14px;background:var(--paper);border:1px solid var(--rule);border-radius:12px 12px 12px 4px;padding:12px 14px;line-height:1.6}
+.mock .bubble .sub{display:block;color:var(--ink-soft);font-size:.82rem;margin-bottom:4px}
+.mock .note{padding:10px 14px;color:var(--ink-soft);border-top:1px solid var(--rule);font-size:.86rem}
+@media (max-width:420px){.mock .hide-sm{display:none}}
+
+section{padding:52px 0;border-top:1px solid var(--rule)}
+h2{font-size:clamp(1.4rem,3vw,1.9rem);letter-spacing:-.015em;line-height:1.25;margin:0 0 16px;font-weight:700;max-width:30ch}
+h3{font-size:1.1rem;margin:0 0 6px}
+p{max-width:66ch;margin:0 0 14px}
+.two{display:grid;grid-template-columns:1fr;gap:28px}
+@media (min-width:880px){.two{grid-template-columns:1fr 1fr;gap:56px}}
+.three{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:760px){.three{grid-template-columns:repeat(3,1fr);gap:20px}}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px 16px}
+.card .n{font-weight:800;color:var(--ok);font-size:.9rem}
+.card p{margin:0;color:var(--ink-soft);font-size:.97rem}
+ul.plain{padding-left:1.1rem;max-width:66ch;margin:0 0 14px}
+ul.plain li{margin:5px 0}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 10px}
+.price strong{font-size:clamp(2rem,6vw,2.8rem);letter-spacing:-.03em;line-height:1.1}
+.pending{display:inline-block;font-size:.85rem;font-weight:700;color:var(--wait);background:var(--wait-wash);padding:2px 10px;border-radius:999px}
+
+form{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:20px 16px;max-width:560px}
+.field{margin:0 0 16px}
+label{display:block;font-weight:600;font-size:.95rem;margin:0 0 6px}
+.opt-l{font-weight:400;color:var(--ink-soft);font-size:.85rem}
+input,select,textarea{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--field);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+textarea{min-height:88px;resize:vertical}
+.privacy{font-size:.88rem;color:var(--ink-soft);border-top:1px solid var(--rule);margin-top:4px;padding-top:12px}
+.privacy table{border-collapse:collapse;width:100%;margin:6px 0 10px}
+.privacy th,.privacy td{text-align:left;vertical-align:top;padding:5px 0;border-bottom:1px solid var(--rule)}
+.privacy th{width:5.5em;font-weight:600;padding-right:10px}
+.consent{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:.92rem;margin:0 0 16px}
+.consent input{width:auto;margin-top:5px}
+footer{border-top:1px solid var(--rule);padding:28px 0 48px;color:var(--ink-soft);font-size:.9rem}
+footer p{max-width:80ch}
+</style>
+</head>
+<body>
+<div class="preview-bar" role="note">실험 페이지입니다. 가격과 내용은 확정 전 시안이며, 아래 버튼은 관심 표시와 문의만 받습니다.</div>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="/">HQL <span class="badge">실험</span></a>
+    <nav aria-label="페이지"><a class="opt" href="#how">기능</a><a href="#demo">데모 신청</a></nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <p class="eyebrow">세무·회계사무소용</p>
+        <h1>신고철 고객 안내와 자료 독촉, 자동으로 돌게 하세요</h1>
+        <p class="lede">신고 기한 안내문, 고객별 자료 요청 체크리스트, 미제출 리마인드를 사무소 일정에 맞춰 자동 발송합니다. 직원은 받은 자료 검토에 집중할 수 있습니다.</p>
+        <div class="cta">
+          <a class="btn" href="#demo">데모 미팅 신청</a>
+          <span class="fine">월 30만 원 (VAT 별도) · 가격 확정 전 시안</span>
+        </div>
+      </div>
+
+      <figure class="mock" aria-label="자료 제출 현황 예시 화면">
+        <div class="tab"><span>부가세 확정신고 · 자료 제출 현황</span><span class="label">예시 화면</span></div>
+        <table>
+          <thead><tr><th>고객</th><th class="hide-sm">요청 자료</th><th>상태</th></tr></thead>
+          <tbody>
+            <tr><td>가 상점</td><td class="hide-sm">매출·매입 자료, 카드 내역</td><td><span class="st ok">제출 완료</span></td></tr>
+            <tr><td>나 공방</td><td class="hide-sm">카드 내역</td><td><span class="st wait">리마인드 2회차 예정</span></td></tr>
+            <tr><td>다 카페</td><td class="hide-sm">매입 세금계산서</td><td><span class="st mute">안내 발송됨</span></td></tr>
+          </tbody>
+        </table>
+        <div class="bubble">
+          <span class="sub">자동 리마인드 문구 예시</span>
+          안녕하세요, ○○세무사무소입니다. 부가세 신고 준비를 위해 아래 자료가 아직 필요합니다. ☐ 카드 사용 내역 · 제출 기한: ○월 ○일
+        </div>
+        <figcaption class="note">가상의 고객명과 문구로 만든 설명용 예시입니다. 실제 데이터가 아닙니다.</figcaption>
+      </figure>
+    </div>
+
+    <section aria-labelledby="how-h" id="how">
+      <h2 id="how-h">사무소가 매번 손으로 하던 세 가지</h2>
+      <div class="three">
+        <div class="card"><span class="n">1</span><h3>신고 기한 안내문</h3><p>부가세·종합소득세·원천세 등 고객 유형별 일정에 맞춰 안내문을 미리 정한 날에 보냅니다. 문구는 사무소에서 검토·확정합니다.</p></div>
+        <div class="card"><span class="n">2</span><h3>자료 요청 체크리스트</h3><p>고객마다 필요한 자료 목록을 체크리스트로 만들어 보내고, 제출 현황을 한 화면에서 봅니다.</p></div>
+        <div class="card"><span class="n">3</span><h3>미제출 리마인드</h3><p>기한이 다가오는데 빠진 자료가 있으면 정한 간격으로 다시 알립니다. 보낼지 말지는 사무소가 정합니다.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="included">
+      <div class="two">
+        <div>
+          <h2 id="included">포함 내용</h2>
+          <ul class="plain">
+            <li>고객 목록(엑셀·구글 시트) 연결과 고객 유형 분류</li>
+            <li>신고 일정별 안내문·체크리스트 템플릿 설정</li>
+            <li>발송 채널 연동 (이메일 기본, 문자·알림톡은 협의)</li>
+            <li>제출 현황 표와 리마인드 규칙 설정</li>
+            <li>월 1회 일정·문구 점검</li>
+          </ul>
+          <p class="fine">세무 판단이나 신고 대행은 하지 않습니다. 안내문 내용과 발송 여부는 사무소가 최종 확인합니다.</p>
+        </div>
+        <div>
+          <h2>가격</h2>
+          <div class="price"><strong>월 30만 원</strong><span class="fine">VAT 별도</span></div>
+          <p><span class="pending">가격 확정 전 시안</span></p>
+          <p>고객 수와 발송 채널에 따라 조정될 수 있습니다. 데모 미팅에서 사무소의 신고 일정과 고객 규모를 듣고 맞는 범위를 제안드립니다.</p>
+          <p class="fine">고객 개인정보는 안내·발송 목적 범위에서만 처리하며, 개인정보 처리 위탁 계약을 함께 체결합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="demo" id="demo">
+      <h2>데모 미팅 신청</h2>
+      <p>30분 화상 미팅에서 예시 화면으로 흐름을 보여 드리고, 사무소 상황에 맞는지 함께 확인합니다. 신청만으로 비용은 생기지 않습니다.</p>
+      <p>아래 버튼을 누르면 메일 작성 창이 열립니다. 사무소명과 담당자를 적어 보내 주시면 데모 일정을 잡아 드립니다.</p>
+      <p><a class="btn" href="mailto:corphql26@gmail.com?subject=%5BB3%5D%20%EC%84%B8%EB%AC%B4%EC%82%AC%EB%AC%B4%EC%86%8C%20%EC%9E%90%EB%8F%99%ED%99%94%20%EB%8D%B0%EB%AA%A8%20%EC%8B%A0%EC%B2%AD&body=%EC%82%AC%EB%AC%B4%EC%86%8C%EB%AA%85%3A%0A%EB%8B%B4%EB%8B%B9%EC%9E%90%3A%0A%ED%98%84%EC%9E%AC%20%EA%B3%A0%EA%B0%9D%20%EC%9E%90%EB%A3%8C%20%EC%9A%94%EC%B2%AD%20%EB%B0%A9%EC%8B%9D%3A%0A" data-goatcounter-click="b3-demo">데모 신청 메일 보내기</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>HQL · 세무·회계사무소 업무 자동화 실험 페이지입니다. 이 페이지의 화면·가격·문구는 시안이며 확정된 제안이 아닙니다. 세무 자문이나 신고 대행 서비스가 아닙니다.</p>
+  </footer>
+</div>
+<p style="margin-top:24px;font-size:.85rem;opacity:.8">HQL · 문의 corphql26@gmail.com · <a href="/privacy.html">개인정보 처리방침</a> · 이 페이지는 쿠키 없이 방문 수만 셉니다.</p>
+<script data-goatcounter="https://hql.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

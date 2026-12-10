@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>업종별 AI 자동화 레시피</title>
+<meta name="description" content="카페·학원·온라인 셀러를 위한 AI 업무 자동화 레시피 샘플 (실험 시안)">
+<style>
+:root{
+  --paper:#EEF1EC; --sheet:#F8FAF6; --ink:#1C2620; --ink-soft:#4A5850; --rule:#C7CFC5;
+  --ok:#2F6F4E; --ok-wash:#DCEBDF; --wait:#9A6200; --wait-wash:#F3E6CC; --focus:#2F6F4E;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#141A16; --sheet:#1B231E; --ink:#E4EAE3; --ink-soft:#A9B6AC; --rule:#33403A;
+    --ok:#7CC69A; --ok-wash:#1F3A2B; --wait:#E3AE55; --wait-wash:#3A2E17; --focus:#7CC69A;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141A16; --sheet:#1B231E; --ink:#E4EAE3; --ink-soft:#A9B6AC; --rule:#33403A;
+  --ok:#7CC69A; --ok-wash:#1F3A2B; --wait:#E3AE55; --wait-wash:#3A2E17; --focus:#7CC69A;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:1.0625rem;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.preview-bar{background:var(--wait-wash);color:var(--wait);font-size:.9rem;padding:8px 16px;text-align:center;font-weight:600}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
+.mark{font-weight:800;text-decoration:none}
+.badge{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--wait-wash);color:var(--wait);border:1px solid var(--wait);vertical-align:middle}
+.hero{display:grid;grid-template-columns:1fr;gap:36px;padding:32px 0 56px}
+@media (min-width:880px){.hero{grid-template-columns:1fr 1.05fr;align-items:center;padding:64px 0 88px}}
+h1{font-size:clamp(1.9rem,4.6vw,3.1rem);line-height:1.2;letter-spacing:-.02em;font-weight:800;margin:12px 0 18px;max-width:18ch}
+.lede{font-size:1.15rem;color:var(--ink-soft);max-width:44ch;margin:0 0 26px}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);font:inherit;font-weight:700;font-size:1.05rem;padding:14px 22px;border-radius:999px;border:0;text-decoration:none;cursor:pointer}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.cta{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.fine{font-size:.92rem;color:var(--ink-soft)}
+.file{margin:0;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;overflow:hidden;font-size:.9rem;line-height:1.5}
+.file .tab{display:flex;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rule);color:var(--ink-soft);font-size:.85rem}
+.scroll{overflow-x:auto}
+.file table{width:100%;border-collapse:collapse}
+.file th,.file td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.file th{font-weight:600;color:var(--ink-soft);font-size:.85rem}
+.file td:first-child{white-space:nowrap;font-weight:600}
+.file tr:last-child td{border-bottom:0}
+.file .note{padding:10px 14px;color:var(--ink-soft);border-top:1px solid var(--rule);font-size:.85rem}
+.st{display:inline-block;padding:1px 8px;border-radius:999px;white-space:nowrap;font-size:.8rem}
+.st.wait{background:var(--wait-wash);color:var(--wait)}
+.st.ok{background:var(--ok-wash);color:var(--ok)}
+.num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+section{padding:52px 0;border-top:1px solid var(--rule)}
+h2{font-size:clamp(1.4rem,3vw,1.9rem);letter-spacing:-.01em;line-height:1.3;margin:0 0 16px;font-weight:700;max-width:30ch}
+p{max-width:66ch;margin:0 0 14px}
+.two{display:grid;grid-template-columns:1fr;gap:32px}
+@media (min-width:880px){.two{grid-template-columns:1fr 1fr;gap:56px}}
+ul.plain{padding-left:1.1rem;max-width:66ch;margin:0 0 14px}
+ul.plain li{margin:4px 0}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin:0 0 18px}
+.price strong{font-size:2.6rem;letter-spacing:-.02em;line-height:1}
+.caution{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--wait);border-radius:8px;padding:14px 16px;max-width:66ch}
+footer{border-top:1px solid var(--rule);padding:28px 0 48px;color:var(--ink-soft);font-size:.9rem}
+footer p{max-width:80ch}
+.top nav a{font-weight:600;text-decoration:none;margin-left:16px}
+.top nav a:first-child{margin-left:0}
+.hero.solo{grid-template-columns:1fr}
+@media (min-width:880px){.hero.solo{grid-template-columns:1.2fr 1fr}}
+.cards{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+@media (min-width:980px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
+.card h3{font-size:1.05rem;margin:0 0 10px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 10px;font-size:.92rem}
+.card dt{color:var(--ok);font-weight:700}
+.card dd{margin:0}
+.card ol{margin:0;padding-left:1.2rem;font-size:.92rem;color:var(--ink-soft)}
+.card ol li{margin:3px 0}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+</style>
+</head>
+<body>
+<div class="preview-bar" role="note">실험 페이지입니다. 가격과 내용은 확정 전 시안이며, 아래 버튼은 관심 표시와 문의만 받습니다.</div>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="/">HQL</a>
+    <nav aria-label="업종"><a href="#cafe">카페</a><a href="#academy">학원</a><a href="#seller">온라인 셀러</a></nav>
+  </header>
+
+  <main>
+    <div class="hero solo">
+      <div>
+        <span class="badge">실험 S5</span>
+        <h1>우리 가게 반복 업무, AI에게 초안부터 맡겨 보기.</h1>
+        <p class="lede">업종별로 바로 따라 할 수 있는 자동화 레시피 모음입니다. 무료 도구나 이미 쓰는 도구로 시작하고, 마지막 확인은 사장님이 합니다. 아래는 업종 3개 × 레시피 5개 샘플입니다.</p>
+        <div class="cta">
+          <a class="btn" href="mailto:corphql26@gmail.com?subject=%5BS5%5D%20%EB%AC%B4%EB%A3%8C%20%EC%83%98%ED%94%8C%20%EC%9A%94%EC%B2%AD&body=%EC%97%85%EC%A2%85%3A%0A" data-goatcounter-click="s5-sample">무료 샘플 메일로 받기</a>
+          <span class="fine" id="dl-note">메일로 업종을 알려 주시면 샘플을 보내 드립니다</span>
+        </div>
+      </div>
+      <div class="caution">
+        <strong>모든 레시피의 공통 규칙</strong>
+        <ul class="plain">
+          <li>고객 이름·전화번호·주소 같은 개인정보는 AI 도구에 넣지 않습니다.</li>
+          <li>AI가 만든 글은 초안입니다. 게시·발송 전에 사람이 확인합니다.</li>
+          <li>각 도구의 요금제와 약관은 바뀔 수 있으니 쓰기 전에 확인하세요.</li>
+        </ul>
+      </div>
+    </div>
+
+    <section id="cafe" aria-labelledby="h-cafe">
+      <h2 id="h-cafe">카페</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>1. 리뷰 답글 초안</h3>
+          <dl><dt>자동화</dt><dd>지도·배달앱 리뷰에 대한 답글 문구 작성</dd><dt>도구</dt><dd>AI 챗봇 무료 요금제</dd></dl>
+          <ol><li>리뷰 본문만 복사해 붙여 넣는다 (작성자 이름 제외).</li><li>"우리 가게 말투로 3문장 답글 2안"을 요청한다.</li><li>사실과 다른 내용을 고쳐 직접 게시한다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>2. 재고·발주 알림 시트</h3>
+          <dl><dt>자동화</dt><dd>원두·우유·컵 등 최소 수량 이하 품목 표시</dd><dt>도구</dt><dd>구글 스프레드시트</dd></dl>
+          <ol><li>품목·현재 수량·최소 수량 열을 만든다.</li><li>현재 수량이 최소 이하면 빨간색이 되도록 조건부 서식을 건다.</li><li>마감 때 수량만 입력하고 빨간 줄을 발주한다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>3. 이번 주 SNS 게시글 초안</h3>
+          <dl><dt>자동화</dt><dd>신메뉴·휴무 안내 글과 해시태그 후보</dd><dt>도구</dt><dd>AI 챗봇 무료 요금제</dd></dl>
+          <ol><li>메뉴명·가격·특징을 메모로 적는다.</li><li>"인스타그램용 짧은 글 3안"을 요청한다.</li><li>하나를 골라 사진과 함께 직접 올린다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>4. 아르바이트 근무표 공유</h3>
+          <dl><dt>자동화</dt><dd>주간 근무표 작성과 변경 공유</dd><dt>도구</dt><dd>구글 스프레드시트 · 구글 캘린더</dd></dl>
+          <ol><li>요일×시간대 표에 이름 대신 근무자 약칭을 넣는다.</li><li>보기 전용 링크를 근무자에게 공유한다.</li><li>변경은 시트에서만 하고 수정 기록으로 확인한다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>5. 일 매출 기록과 주간 요약</h3>
+          <dl><dt>자동화</dt><dd>요일·메뉴별 매출 흐름 정리</dd><dt>도구</dt><dd>구글 스프레드시트 · AI 챗봇</dd></dl>
+          <ol><li>날짜·메뉴·수량·금액을 매일 한 줄씩 적는다.</li><li>주말에 표를 붙여 "요일별 특징 3줄 요약"을 요청한다.</li><li>요약은 참고만 하고 숫자는 시트 합계로 확인한다.</li></ol>
+        </article>
+      </div>
+    </section>
+
+    <section id="academy" aria-labelledby="h-academy">
+      <h2 id="h-academy">학원</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>1. 학부모 안내문 초안</h3>
+          <dl><dt>자동화</dt><dd>휴원·시험 일정·행사 안내 문구</dd><dt>도구</dt><dd>AI 챗봇 무료 요금제</dd></dl>
+          <ol><li>날짜·대상 반·전달할 내용만 적는다 (학생 이름 제외).</li><li>"정중한 문자 안내문, 200자 이내"를 요청한다.</li><li>날짜를 다시 확인한 뒤 직접 발송한다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>2. 출결 기록 시트</h3>
+          <dl><dt>자동화</dt><dd>연속 결석 학생 표시</dd><dt>도구</dt><dd>구글 스프레드시트</dd></dl>
+          <ol><li>학생 번호×날짜 표에 출석·결석을 체크한다.</li><li>최근 2회 연속 결석이면 색이 바뀌도록 조건부 서식을 건다.</li><li>색이 바뀐 학생은 담당 선생님이 연락한다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>3. 연습 문제 변형 초안</h3>
+          <dl><dt>자동화</dt><dd>기존 문제의 숫자·상황을 바꾼 유사 문제</dd><dt>도구</dt><dd>AI 챗봇 무료 요금제</dd></dl>
+          <ol><li>직접 만든 문제 1개를 붙여 넣는다 (교재 저작권 주의).</li><li>"난이도 같은 변형 3개와 풀이"를 요청한다.</li><li>정답과 풀이를 선생님이 검토한 뒤 쓴다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>4. 상담 예약 받기</h3>
+          <dl><dt>자동화</dt><dd>상담 신청 접수와 일정 정리</dd><dt>도구</dt><dd>구글 설문지 · 구글 캘린더</dd></dl>
+          <ol><li>희망 날짜·시간대·연락 방법만 묻는 설문지를 만든다.</li><li>응답을 시트로 받아 확정된 건만 캘린더에 옮긴다.</li><li>수집 항목과 보관 기간을 설문지 첫머리에 적는다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>5. 월 수강료 납부 확인</h3>
+          <dl><dt>자동화</dt><dd>미납 학생 목록 정리</dd><dt>도구</dt><dd>구글 스프레드시트</dd></dl>
+          <ol><li>학생 번호·청구액·입금액 열을 만든다.</li><li>입금액이 청구액보다 적으면 표시되도록 수식을 넣는다.</li><li>표시된 건만 통장 내역과 대조한다.</li></ol>
+        </article>
+      </div>
+    </section>
+
+    <section id="seller" aria-labelledby="h-seller">
+      <h2 id="h-seller">온라인 셀러</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>1. 상세페이지 문구 초안</h3>
+          <dl><dt>자동화</dt><dd>상품 특징을 정리한 소개 문구</dd><dt>도구</dt><dd>AI 챗봇 무료 요금제</dd></dl>
+          <ol><li>소재·크기·구성품 등 사실 정보만 적는다.</li><li>"과장 표현 없이 특징 5줄"을 요청한다.</li><li>효능·인증 관련 문구는 근거가 있는 것만 남긴다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>2. 자주 묻는 문의 답변집</h3>
+          <dl><dt>자동화</dt><dd>배송·교환·사이즈 문의 답변 템플릿</dd><dt>도구</dt><dd>AI 챗봇 · 메모 앱</dd></dl>
+          <ol><li>지난달 문의를 유형별로 묶는다 (주문자 정보 제외).</li><li>유형별 "답변 템플릿"을 요청하고 우리 정책에 맞게 고친다.</li><li>메모 앱에 저장해 복사해서 쓴다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>3. 주문·재고 대조 시트</h3>
+          <dl><dt>자동화</dt><dd>판매 수량과 재고 차이 확인</dd><dt>도구</dt><dd>구글 스프레드시트</dd></dl>
+          <ol><li>판매 채널에서 주문 내역을 내려받아 상품코드·수량만 남긴다.</li><li>재고 시트와 상품코드로 합계를 맞춘다.</li><li>차이가 나는 상품만 실물 확인한다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>4. 리뷰 키워드 정리</h3>
+          <dl><dt>자동화</dt><dd>리뷰에서 반복되는 칭찬·불만 정리</dd><dt>도구</dt><dd>AI 챗봇 무료 요금제</dd></dl>
+          <ol><li>리뷰 본문만 모아 붙여 넣는다 (작성자 정보 제외).</li><li>"자주 나오는 장점·불만 각 5개와 예시 문장"을 요청한다.</li><li>불만 항목은 상세페이지·포장 개선 목록에 옮긴다.</li></ol>
+        </article>
+        <article class="card">
+          <h3>5. 채널별 월 매출 정리</h3>
+          <dl><dt>자동화</dt><dd>여러 판매 채널의 매출을 한 표로</dd><dt>도구</dt><dd>구글 스프레드시트</dd></dl>
+          <ol><li>채널별 정산 내역을 월 단위로 내려받는다.</li><li>날짜·채널·매출·수수료 열로 한 시트에 합친다.</li><li>부가세 신고 자료로 쓰기 전에 세무사·장부와 대조한다.</li></ol>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="full">
+      <div class="two">
+        <div>
+          <h2 id="full">전체판을 만든다면</h2>
+          <p>샘플이 도움이 된다는 반응이 있으면 업종과 레시피를 늘린 유료 전체판을 검토합니다. 가격과 구성은 아직 정하지 않았습니다.</p>
+          <div class="cta">
+            <a class="btn ghost" href="mailto:corphql26@gmail.com?subject=%5BS5%5D%20%EC%9C%A0%EB%A3%8C%20%EC%A0%84%EC%B2%B4%ED%8C%90%20%EC%B6%9C%EC%8B%9C%20%EC%95%8C%EB%A6%BC%20%EC%8B%A0%EC%B2%AD" data-goatcounter-click="s5-paid-interest">유료 전체판 출시 알림 받기</a>
+            <span class="fine" id="paid-note">출시되면 메일로 한 번만 알려 드립니다</span>
+          </div>
+        </div>
+        <div>
+          <h2>이 레시피가 하지 않는 것</h2>
+          <ul class="plain">
+            <li>매출·시간 절감 같은 결과 약속</li>
+            <li>유료 프로그램 설치나 계정 대행</li>
+            <li>세무·노무·법률 판단</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>HQL 실험 S5 · 실험 페이지. 이 페이지는 쿠키 없이 방문·버튼 클릭 수만 셉니다(GoatCounter). 개인정보는 보내 주신 메일 외에는 받지 않습니다.</p>
+    <p>언급한 도구명은 설명을 위한 것이며 해당 회사와 제휴 관계가 없습니다.</p>
+  </footer>
+</div>
+<p style="margin-top:24px;font-size:.85rem;opacity:.8">HQL · 문의 corphql26@gmail.com · <a href="/privacy.html">개인정보 처리방침</a> · 이 페이지는 쿠키 없이 방문 수만 셉니다.</p>
+<script data-goatcounter="https://hql.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
