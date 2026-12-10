@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Company OS — HQL</title>
+<meta name="description" content="A repository template for running a one-person company with an AI coding agent. The agent does the daily work; you approve every dollar, message and post.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1EC; --sheet:#F8FAF6; --ink:#1C2620; --ink-soft:#4A5850; --rule:#C7CFC5;
+  --ok:#2F6F4E; --ok-wash:#DCEBDF; --wait:#9A6200; --wait-wash:#F3E6CC; --focus:#2F6F4E;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#141A16; --sheet:#1B231E; --ink:#E4EAE3; --ink-soft:#A9B6AC; --rule:#33403A;
+    --ok:#7CC69A; --ok-wash:#1F3A2B; --wait:#E3AE55; --wait-wash:#3A2E17; --focus:#7CC69A;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141A16; --sheet:#1B231E; --ink:#E4EAE3; --ink-soft:#A9B6AC; --rule:#33403A;
+  --ok:#7CC69A; --ok-wash:#1F3A2B; --wait:#E3AE55; --wait-wash:#3A2E17; --focus:#7CC69A;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:1.0625rem;line-height:1.55}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.mark{font-weight:800;letter-spacing:-.01em;text-decoration:none}
+.top nav a{font-weight:500;text-decoration:none;margin-left:20px}
+.top nav a:hover{text-decoration:underline}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr;gap:40px;padding:40px 0 64px}
+@media (min-width:880px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding:72px 0 96px}}
+h1{font-size:clamp(2.2rem,5.2vw,3.6rem);line-height:1.04;letter-spacing:-.025em;font-weight:800;margin:0 0 20px;max-width:15ch}
+.lede{font-size:1.2rem;color:var(--ink-soft);max-width:44ch;margin:0 0 28px}
+.buy{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);font-weight:700;font-size:1.05rem;padding:14px 22px;border-radius:999px;text-decoration:none}
+.btn:hover{background:var(--ok)}
+.fine{font-size:.95rem;color:var(--ink-soft)}
+
+/* the file */
+.file{margin:0;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;overflow:hidden;font-family:"Martian Mono",ui-monospace,monospace;font-size:.78rem;line-height:1.6}
+.file .tab{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--rule);color:var(--ink-soft)}
+.file table{width:100%;border-collapse:collapse}
+.file th,.file td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.file th{font-weight:500;color:var(--ink-soft)}
+.file td:first-child,.file th:first-child{white-space:nowrap}
+.file tr:last-child td{border-bottom:0}
+.st{display:inline-block;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.st.wait{background:var(--wait-wash);color:var(--wait)}
+.st.ok{background:var(--ok-wash);color:var(--ok)}
+.flip .st{transition:background-color .5s ease,color .5s ease}
+.file .note{padding:10px 14px;color:var(--ink-soft);border-top:1px solid var(--rule)}
+@media (max-width:520px){.file .hide-sm{display:none}}
+
+/* sections */
+section{padding:56px 0;border-top:1px solid var(--rule)}
+h2{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.015em;line-height:1.15;margin:0 0 18px;font-weight:700;max-width:30ch}
+p{max-width:66ch;margin:0 0 14px}
+.two{display:grid;grid-template-columns:1fr;gap:32px}
+@media (min-width:880px){.two{grid-template-columns:1fr 1fr;gap:56px}}
+ol.day{list-style:none;counter-reset:d;padding:0;margin:0;max-width:66ch}
+ol.day li{counter-increment:d;display:grid;grid-template-columns:2.2rem 1fr;gap:6px;padding:12px 0;border-bottom:1px solid var(--rule)}
+ol.day li::before{content:counter(d);font-weight:700;color:var(--ok)}
+pre.tree{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:16px;margin:0;font-family:"Martian Mono",ui-monospace,monospace;font-size:.78rem;line-height:1.7;overflow-x:auto}
+pre.tree b{font-weight:500;color:var(--ok)}
+table.metrics{border-collapse:collapse;width:100%;max-width:66ch}
+table.metrics td{padding:10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+table.metrics td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:16px}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin:0 0 18px}
+.price strong{font-size:3rem;letter-spacing:-.03em;line-height:1}
+ul.plain{padding-left:1.1rem;max-width:66ch;margin:0 0 14px}
+ul.plain li{margin:4px 0}
+footer{border-top:1px solid var(--rule);padding:28px 0 48px;color:var(--ink-soft);font-size:.92rem}
+footer p{max-width:80ch}
+@media (prefers-reduced-motion:reduce){.flip .st{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="./">HQL</a>
+    <nav aria-label="Page"><a href="#inside">What's inside</a><a href="#buy">Buy</a></nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Your AI agent runs the company. You approve what matters.</h1>
+        <p class="lede">AI Company OS is a repository template. On a schedule, your coding agent reads it, does the day's work, checks itself, and writes a report. Anything that spends money, sends a message or goes public waits for your yes.</p>
+        <div class="buy">
+          <a class="btn" href="https://buy.polar.sh/polar_cl_utMUw6MgdIgnzfbOPVh9cBXtQFBlwGnn20iGK0u5CsU">Buy for $39</a>
+          <span class="fine">One-time ZIP download · 14-day refund</span>
+        </div>
+      </div>
+
+      <figure class="file" aria-label="Example of the approval queue file">
+        <div class="tab"><span>APPROVALS.md</span><span class="hide-sm">today's bundle</span></div>
+        <table>
+          <thead><tr><th>ID</th><th>Request</th><th class="hide-sm">Cost</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>A-007</td><td>Publish newsletter issue #1</td><td class="hide-sm">$0</td><td><span class="st ok">approved</span></td></tr>
+            <tr><td>A-008</td><td>Top up review credits</td><td class="hide-sm">$7</td><td><span class="st ok">approved</span></td></tr>
+            <tr id="flip"><td>A-009</td><td>Set launch price to $39</td><td class="hide-sm">—</td><td><span class="st wait" data-flip>pending</span></td></tr>
+            <tr><td>A-010</td><td>Buy domain</td><td class="hide-sm">$14/yr</td><td><span class="st wait">pending</span></td></tr>
+          </tbody>
+        </table>
+        <figcaption class="note">You edit one file each morning. The agent acts only on what you approve here.</figcaption>
+      </figure>
+    </div>
+
+    <section aria-labelledby="day">
+      <div class="two">
+        <div>
+          <h2 id="day">What happens each day</h2>
+          <p>Your private GitHub repository is the company's memory. The agent starts fresh every run, so everything it needs is written down: rules, goals, experiments, decisions, money.</p>
+          <p>The structure is built for a problem agents created: they can produce far more than one person can review. So verification comes first, and activity is never mistaken for progress.</p>
+        </div>
+        <ol class="day">
+          <li>Reads the files in a fixed order: principles, strategy, your approvals, experiments, yesterday's report.</li>
+          <li>Carries out what you approved. Nothing else that costs money or leaves the company.</li>
+          <li>Judges each experiment that reached its kill date against the criterion written before it was built.</li>
+          <li>Does the day's work, then runs the checks: a blocker for risky claims, an experiment linter and an optional second-model review.</li>
+          <li>Commits a daily report and sends you a three-line summary with the next approval bundle.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section aria-labelledby="inside" id="inside">
+      <div class="two">
+        <div>
+          <h2>What's inside</h2>
+          <p>Plain Markdown, three small Python scripts and one GitHub Actions workflow. No service to sign up for, nothing to host.</p>
+          <ul class="plain">
+            <li>An operating manual your agent follows every run</li>
+            <li>13 operating principles, including kill dates and honest numbers</li>
+            <li>A strategy template that divides every estimate by 30 and asks what would have to be true</li>
+            <li>Report templates and ready-to-paste prompts for a daily and a weekly scheduled run</li>
+          </ul>
+          <p>Written for Claude. It works with other coding agents if you rename the manual file.</p>
+        </div>
+        <pre class="tree" aria-label="Files in the template"><b>ai-company-os/</b>
+├─ CLAUDE.md           agent operating manual
+├─ PRINCIPLES.md       13 rules
+├─ STRATEGY.md         gates, ÷30, risk × verification
+├─ EXPERIMENTS.md      criteria and kill dates first
+├─ APPROVALS.md        your queue
+├─ LEDGER.md           cash in, cash out
+├─ COMPLIANCE.md       tax checklist for your country
+├─ IMPOSSIBLE.md       what failed, to retry later
+├─ <b>checks/</b>             run on every push
+│  ├─ forbidden_phrases.py
+│  ├─ experiments_lint.py
+│  └─ cross_review.py
+├─ <b>templates/</b>          daily and weekly reports
+├─ <b>prompts/</b>            scheduled-run prompts
+└─ .github/workflows/checks.yml</pre>
+      </div>
+    </section>
+
+    <section aria-labelledby="measure">
+      <h2 id="measure">What the reports measure</h2>
+      <p>Commits and task counts are left out on purpose. Every daily report opens with these.</p>
+      <table class="metrics">
+        <tbody>
+          <tr><td>Cash actually received</td><td>to date</td></tr>
+          <tr><td>Rework rate: output that had to be reverted or redone</td><td>under 10%</td></tr>
+          <tr><td>Evidence-to-decision time, including how long approvals wait for you</td><td>under 24 h</td></tr>
+          <tr><td>On-time kill rate: failing experiments stopped on their kill date</td><td>100%</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="fit">
+      <div class="two">
+        <div>
+          <h2 id="fit">Is it for you?</h2>
+          <p>It fits if you already use an AI coding agent and want a structure that keeps its work reviewable while you stay in charge of money and reputation.</p>
+          <p>It does not fit if you want a done-for-you business, income results, or tax or legal advice. It is a working method, not a promise of revenue.</p>
+        </div>
+        <div>
+          <h2>You will need</h2>
+          <ul class="plain">
+            <li>A GitHub account (the free plan works)</li>
+            <li>A coding agent that can work in a repository and run on a schedule</li>
+            <li>Python 3.10 or newer</li>
+            <li>Optional: a Gemini API key for second-model review</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="buy" id="buy">
+      <h2>Buy AI Company OS</h2>
+      <div class="price"><strong>$39</strong><span class="fine">one-time · sales tax calculated at checkout</span></div>
+      <p>You get a ZIP file right after checkout and v1.x updates through the same download. Use it for any of your own businesses. Reselling or redistributing the template is not permitted.</p>
+      <p><strong>Refunds:</strong> if it isn't useful to you, email us within 14 days of purchase for a full refund.</p>
+      <p><a class="btn" href="https://buy.polar.sh/polar_cl_utMUw6MgdIgnzfbOPVh9cBXtQFBlwGnn20iGK0u5CsU">Buy for $39</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Sold by HQL. Questions and refunds: <a href="mailto:corphql26@gmail.com">corphql26@gmail.com</a></p>
+    <p>Checkout is handled by Polar as merchant of record, which processes payment and sales tax. This page uses no cookies or analytics and collects no personal data.</p>
+    <p>This is the structure our own company started running on in December 2026, with the company-specific parts removed.</p>
+  </footer>
+</div>
+<script>
+(function(){
+  var el=document.querySelector('[data-flip]'); if(!el) return;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function go(){el.classList.remove('wait');el.classList.add('ok');el.textContent='approved';}
+  if(reduce){return;}
+  document.getElementById('flip').parentNode.parentNode.parentNode.classList.add('flip');
+  setTimeout(go,1400);
+})();
+</script>
+</body>
+</html>
