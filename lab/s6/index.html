@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>해외 디지털 판매 세금 가이드 (실험)</title>
+<meta name="description" content="해외에 디지털 상품을 팔려는 개인사업자를 위한 세금 실무 가이드에 대한 관심 확인 페이지 (실험 시안)">
+<style>
+:root{
+  --paper:#EEF1EC; --sheet:#F8FAF6; --ink:#1C2620; --ink-soft:#4A5850; --rule:#C7CFC5;
+  --ok:#2F6F4E; --ok-wash:#DCEBDF; --wait:#9A6200; --wait-wash:#F3E6CC; --focus:#2F6F4E;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#141A16; --sheet:#1B231E; --ink:#E4EAE3; --ink-soft:#A9B6AC; --rule:#33403A;
+    --ok:#7CC69A; --ok-wash:#1F3A2B; --wait:#E3AE55; --wait-wash:#3A2E17; --focus:#7CC69A;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141A16; --sheet:#1B231E; --ink:#E4EAE3; --ink-soft:#A9B6AC; --rule:#33403A;
+  --ok:#7CC69A; --ok-wash:#1F3A2B; --wait:#E3AE55; --wait-wash:#3A2E17; --focus:#7CC69A;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:1.0625rem;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.preview-bar{background:var(--wait-wash);color:var(--wait);font-size:.9rem;padding:8px 16px;text-align:center;font-weight:600}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
+.mark{font-weight:800;text-decoration:none}
+.badge{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--wait-wash);color:var(--wait);border:1px solid var(--wait);vertical-align:middle}
+.hero{display:grid;grid-template-columns:1fr;gap:36px;padding:32px 0 56px}
+@media (min-width:880px){.hero{grid-template-columns:1fr 1.05fr;align-items:center;padding:64px 0 88px}}
+h1{font-size:clamp(1.9rem,4.6vw,3.1rem);line-height:1.2;letter-spacing:-.02em;font-weight:800;margin:12px 0 18px;max-width:18ch}
+.lede{font-size:1.15rem;color:var(--ink-soft);max-width:44ch;margin:0 0 26px}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);font:inherit;font-weight:700;font-size:1.05rem;padding:14px 22px;border-radius:999px;border:0;text-decoration:none;cursor:pointer}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.cta{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.fine{font-size:.92rem;color:var(--ink-soft)}
+.file{margin:0;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;overflow:hidden;font-size:.9rem;line-height:1.5}
+.file .tab{display:flex;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rule);color:var(--ink-soft);font-size:.85rem}
+.scroll{overflow-x:auto}
+.file table{width:100%;border-collapse:collapse}
+.file th,.file td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.file th{font-weight:600;color:var(--ink-soft);font-size:.85rem}
+.file td:first-child{white-space:nowrap;font-weight:600}
+.file tr:last-child td{border-bottom:0}
+.file .note{padding:10px 14px;color:var(--ink-soft);border-top:1px solid var(--rule);font-size:.85rem}
+.st{display:inline-block;padding:1px 8px;border-radius:999px;white-space:nowrap;font-size:.8rem}
+.st.wait{background:var(--wait-wash);color:var(--wait)}
+.st.ok{background:var(--ok-wash);color:var(--ok)}
+.num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+section{padding:52px 0;border-top:1px solid var(--rule)}
+h2{font-size:clamp(1.4rem,3vw,1.9rem);letter-spacing:-.01em;line-height:1.3;margin:0 0 16px;font-weight:700;max-width:30ch}
+p{max-width:66ch;margin:0 0 14px}
+.two{display:grid;grid-template-columns:1fr;gap:32px}
+@media (min-width:880px){.two{grid-template-columns:1fr 1fr;gap:56px}}
+ul.plain{padding-left:1.1rem;max-width:66ch;margin:0 0 14px}
+ul.plain li{margin:4px 0}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin:0 0 18px}
+.price strong{font-size:2.6rem;letter-spacing:-.02em;line-height:1}
+.caution{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--wait);border-radius:8px;padding:14px 16px;max-width:66ch}
+footer{border-top:1px solid var(--rule);padding:28px 0 48px;color:var(--ink-soft);font-size:.9rem}
+footer p{max-width:80ch}
+.top nav a{font-weight:600;text-decoration:none;margin-left:16px}
+.top nav a:first-child{margin-left:0}
+.hero.solo{grid-template-columns:1fr}
+@media (min-width:880px){.hero.solo{grid-template-columns:1.2fr 1fr}}
+.cards{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+@media (min-width:980px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
+.card h3{font-size:1.05rem;margin:0 0 10px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 10px;font-size:.92rem}
+.card dt{color:var(--ok);font-weight:700}
+.card dd{margin:0}
+.card ol{margin:0;padding-left:1.2rem;font-size:.92rem;color:var(--ink-soft)}
+.card ol li{margin:3px 0}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+</style>
+</head>
+<body>
+<div class="preview-bar" role="note">실험 페이지입니다. 아직 만들지 않은 상품이며, 가격은 확정 전 시안입니다. 아래 버튼은 관심 표시만 받습니다.</div>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="/lab/">HQL 실험실</a>
+    <nav aria-label="페이지"><a href="#plan">다룰 질문</a><a href="#interest">대기 명단</a></nav>
+  </header>
+  <main>
+    <div class="hero solo">
+      <div>
+        <span class="badge">실험 S6</span>
+        <h1>해외에 디지털 상품을 팔기 전에, 세금 구조를 정리한 가이드가 필요하신가요?</h1>
+        <p class="lede">MoR(판매 대행 결제 플랫폼)을 통해 해외 고객에게 템플릿·전자책·소프트웨어를 팔려는 개인사업자를 위한 실무 가이드를 준비할지 검토하고 있습니다. 대기 명단이 충분히 모이면 세무사 검토를 거쳐 만듭니다.</p>
+        <div class="cta">
+          <a class="btn" href="mailto:corphql26@gmail.com?subject=%5BS6%5D%20%ED%95%B4%EC%99%B8%20%ED%8C%90%EB%A7%A4%20%EC%84%B8%EA%B8%88%20%EA%B0%80%EC%9D%B4%EB%93%9C%20%EB%8C%80%EA%B8%B0%20%EB%AA%85%EB%8B%A8&body=%ED%8C%90%EB%A7%A4%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%83%81%ED%92%88%28%EC%84%A0%ED%83%9D%29%3A%0A%EC%93%B0%EA%B3%A0%20%EC%9E%88%EA%B1%B0%EB%82%98%20%EA%B3%A0%EB%A0%A4%20%EC%A4%91%EC%9D%B8%20%EA%B2%B0%EC%A0%9C%20%ED%94%8C%EB%9E%AB%ED%8F%BC%28%EC%84%A0%ED%83%9D%29%3A%0A" data-goatcounter-click="s6-waitlist">대기 명단에 올리기 (메일)</a>
+          <span class="fine">출간되면 한 번만 알려 드립니다</span>
+        </div>
+      </div>
+      <div class="caution">
+        <strong>세무 내용은 아직 싣지 않았습니다</strong>
+        <p>해외 판매의 부가세·소득 처리는 정산 방식과 사업 형태에 따라 달라질 수 있습니다. 가이드 본문은 세무사 확인을 거친 뒤에만 공개합니다. 지금 이 페이지는 수요를 확인하는 용도입니다.</p>
+      </div>
+    </div>
+
+    <section id="plan" aria-labelledby="h-plan">
+      <div class="two">
+        <div>
+          <h2 id="h-plan">가이드에서 다룰 질문</h2>
+          <ul class="plain">
+            <li>MoR 플랫폼과 일반 결제대행(PG)은 무엇이 다른가</li>
+            <li>플랫폼을 고를 때 정산 통화와 입금 계좌를 왜 먼저 봐야 하나</li>
+            <li>해외 판매 매출을 장부에 어떻게 기록하나</li>
+            <li>세무사와 상담할 때 무엇을 준비해 가야 하나</li>
+          </ul>
+        </div>
+        <div>
+          <h2>이 가이드가 하지 않는 것</h2>
+          <ul class="plain">
+            <li>내 사업에 대한 세무 판단이나 신고 대행</li>
+            <li>특정 플랫폼 추천이나 제휴 홍보</li>
+            <li>세금을 줄여 준다는 약속</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="interest" aria-labelledby="h-price">
+      <h2 id="h-price">가격 시안</h2>
+      <div class="price"><strong>2만 원</strong><span class="fine">가격 확정 전 시안 · 지금은 판매하지 않습니다</span></div>
+      <p>대기 명단은 보내 주신 메일 주소로만 관리하고, 출간 안내 외에는 쓰지 않습니다.</p>
+      <div class="cta">
+        <a class="btn ghost" href="mailto:corphql26@gmail.com?subject=%5BS6%5D%20%EA%B0%80%EA%B2%A9%20%EC%9D%98%EA%B2%AC&body=%EC%A0%81%EB%8B%B9%ED%95%98%EB%8B%A4%EA%B3%A0%20%EC%83%9D%EA%B0%81%ED%95%98%EB%8A%94%20%EA%B0%80%EA%B2%A9%3A%0A" data-goatcounter-click="s6-price-other">가격 의견 보내기</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>HQL 실험 S6 · 실험 페이지. 이 페이지는 쿠키 없이 방문·버튼 클릭 수만 셉니다(GoatCounter). 세무 판단은 세무사에게 확인하세요.</p>
+  </footer>
+</div>
+<p style="margin-top:24px;font-size:.85rem;opacity:.8">HQL · 문의 corphql26@gmail.com · <a href="/privacy.html">개인정보 처리방침</a> · 이 페이지는 쿠키 없이 방문 수만 셉니다.</p>
+<script data-goatcounter="https://hql.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
