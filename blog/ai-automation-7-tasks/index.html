@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1인 사업자가 AI로 자동화하기 좋은 반복 업무 7가지 — HQL</title>
+<meta name="description" content="문의 답변 초안, 회의록 정리, 영수증 분류, 콘텐츠 재가공까지. 1인 사업자가 AI로 먼저 자동화해 볼 만한 반복 업무 7가지와 도구에 상관없이 쓰는 단계별 방법.">
+<link rel="canonical" href="https://cyberff.github.io/blog/ai-automation-7-tasks/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="1인 사업자가 AI로 자동화하기 좋은 반복 업무 7가지 — HQL">
+<meta property="og:description" content="문의 답변 초안, 회의록 정리, 영수증 분류, 콘텐츠 재가공까지. 1인 사업자가 AI로 먼저 자동화해 볼 만한 반복 업무 7가지와 도구에 상관없이 쓰는 단계별 방법.">
+<meta property="og:url" content="https://cyberff.github.io/blog/ai-automation-7-tasks/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"1인 사업자가 AI로 자동화하기 좋은 반복 업무 7가지","datePublished":"2026-12-11","author":{"@type":"Organization","name":"HQL"}}</script>
+<style>
+:root{--paper:#EEF1EC;--sheet:#F8FAF6;--ink:#1C2620;--ink-soft:#4A5850;--rule:#C7CFC5;--ok:#2F6F4E;--ok-wash:#DCEBDF;--focus:#2F6F4E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#141A16;--sheet:#1B231E;--ink:#E4EAE3;--ink-soft:#A9B6AC;--rule:#33403A;--ok:#7CC69A;--ok-wash:#1F3A2B;--focus:#7CC69A}}
+:root[data-theme="dark"]{--paper:#141A16;--sheet:#1B231E;--ink:#E4EAE3;--ink-soft:#A9B6AC;--rule:#33403A;--ok:#7CC69A;--ok-wash:#1F3A2B;--focus:#7CC69A}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:1.0625rem;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0}
+.mark{font-weight:800;text-decoration:none}
+.top nav a{font-weight:500;text-decoration:none;margin-left:16px}
+.top nav a:hover{text-decoration:underline}
+h1{font-size:clamp(1.7rem,4.6vw,2.4rem);line-height:1.25;letter-spacing:-.02em;margin:24px 0 8px}
+h2{font-size:1.3rem;line-height:1.35;margin:40px 0 8px}
+.meta{color:var(--ink-soft);font-size:.93rem;margin:0 0 28px}
+blockquote{margin:24px 0;padding:12px 16px;background:var(--ok-wash);border-left:4px solid var(--ok);border-radius:4px}
+blockquote p{margin:0}
+li{margin:4px 0}
+.list{list-style:none;padding:0}
+.list li{padding:16px 0;border-bottom:1px solid var(--rule)}
+.list a{font-weight:700;font-size:1.15rem}
+.list p{margin:4px 0 0;color:var(--ink-soft)}
+footer{margin:56px 0 32px;padding-top:16px;border-top:1px solid var(--rule);font-size:.88rem;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="/">HQL</a>
+    <nav aria-label="사이트"><a href="/blog/">블로그</a><a href="/lab/">실험실</a></nav>
+  </header>
+  <main>
+<article>
+<h1>1인 사업자가 AI로 자동화하기 좋은 반복 업무 7가지</h1>
+<p class="meta"><time datetime="2026-12-11">2026-12-11</time> · HQL</p>
+<p>혼자 사업을 하면 본업보다 잡무에 시간이 더 들 때가 많습니다. 문의 답장, 견적서, 영수증 정리, 블로그 글 다듬기 같은 일들입니다. 요즘 AI 도구(챗봇형 AI, 문서·스프레드시트에 붙은 AI 기능, 자동화 연결 도구 등)를 쓰면 이런 반복 업무의 상당 부분을 "초안 → 사람이 확인" 구조로 바꿀 수 있습니다.</p>
+<p>이 글은 특정 제품을 추천하지 않습니다. 어떤 도구를 쓰든 적용할 수 있게 <strong>업무 고르는 법</strong>과 <strong>단계별 방법</strong>을 정리했습니다.</p>
+<h2>먼저: 자동화하기 좋은 업무를 고르는 기준</h2>
+<p>다음 세 가지에 해당할수록 AI에 맡기기 좋습니다.</p>
+<ol>
+<li><strong>자주 반복된다</strong> — 매일·매주 비슷한 형태로 돌아오는 일</li>
+<li><strong>결과를 쉽게 확인할 수 있다</strong> — 틀렸을 때 내가 바로 알아챌 수 있는 일</li>
+<li><strong>틀려도 피해가 작다</strong> — 고객에게 나가기 전 내가 한 번 보는 구조로 만들 수 있는 일</li>
+</ol>
+<p>반대로 가격 확정, 계약, 세무 판단, 고객에게 바로 나가는 약속 문구는 AI가 초안을 써도 <strong>최종 결정은 사람이</strong> 하는 편이 안전합니다.</p>
+<h2>1. 고객 문의 답변 초안 만들기</h2>
+<p>자주 오는 질문(영업시간, 배송, 환불, 예약 변경)은 답이 거의 정해져 있습니다.</p>
+<ul>
+<li><strong>1단계</strong>: 지난 문의 중 자주 나온 질문 10~20개와 실제로 보냈던 답을 문서 하나에 모읍니다.</li>
+<li><strong>2단계</strong>: 이 문서를 AI에 주고 "이 기준으로만 답하라, 모르면 모른다고 하라"는 지시를 붙여 둡니다.</li>
+<li><strong>3단계</strong>: 새 문의가 오면 붙여 넣어 답변 초안을 받고, 읽어 본 뒤 보냅니다.</li>
+<li><strong>주의</strong>: 고객 개인정보(연락처, 주소, 주문번호)는 필요한 만큼만 넣고, 사용하는 도구의 데이터 처리 정책을 확인합니다.</li>
+</ul>
+<h2>2. 견적서·제안서 초안 작성</h2>
+<ul>
+<li><strong>1단계</strong>: 기존 견적서 양식과 항목별 단가표를 정리해 둡니다. 단가는 내가 정한 값만 씁니다.</li>
+<li><strong>2단계</strong>: 고객 요청 내용을 AI에 주고 "단가표에 있는 항목으로만 견적 초안을 만들라"고 지시합니다.</li>
+<li><strong>3단계</strong>: 금액, 범위, 일정은 반드시 직접 확인하고 수정합니다. AI가 계산한 합계도 한 번 더 검산합니다.</li>
+</ul>
+<h2>3. 회의·통화 내용 정리</h2>
+<ul>
+<li><strong>1단계</strong>: 상대방 동의를 받은 뒤 녹음하거나, 통화 직후 핵심을 메모합니다.</li>
+<li><strong>2단계</strong>: 녹취록이나 메모를 AI에 주고 "결정 사항 / 할 일(담당·기한) / 미결 질문"으로 나눠 달라고 합니다.</li>
+<li><strong>3단계</strong>: 정리본을 확인한 뒤 내 할 일 목록이나 캘린더로 옮깁니다.</li>
+</ul>
+<h2>4. 영수증·지출 내역 분류</h2>
+<p>세금 신고 시기에 가장 시간이 드는 일 중 하나입니다.</p>
+<ul>
+<li><strong>1단계</strong>: 사업용 카드·계좌 내역을 스프레드시트로 내려받습니다.</li>
+<li><strong>2단계</strong>: "광고비, 소프트웨어 구독, 외주비, 소모품…"처럼 내가 쓰는 분류 목록을 정해 두고, AI에 이 목록 안에서만 분류하라고 지시합니다.</li>
+<li><strong>3단계</strong>: 분류가 애매한 건은 "확인 필요"로 표시하게 하고, 그 건만 직접 봅니다.</li>
+<li><strong>주의</strong>: 분류는 장부 정리를 돕는 용도입니다. 비용 처리 가능 여부 같은 세무 판단은 세무사에게 확인하세요.</li>
+</ul>
+<h2>5. 콘텐츠 한 번 쓰고 여러 번 쓰기</h2>
+<ul>
+<li><strong>1단계</strong>: 블로그 글이나 공지 하나를 먼저 완성합니다.</li>
+<li><strong>2단계</strong>: AI에 "이 글을 SNS용 짧은 글 3개, 뉴스레터 요약 1개로 바꿔 달라"고 요청합니다. 채널별 글자 수와 말투를 함께 알려 줍니다.</li>
+<li><strong>3단계</strong>: 사실관계가 바뀌지 않았는지, 과장된 표현이 들어가지 않았는지 확인한 뒤 게시합니다.</li>
+</ul>
+<h2>6. 일정·마감 알림 정리</h2>
+<ul>
+<li><strong>1단계</strong>: 반복되는 마감(세금 신고, 구독 갱신, 정기 납품)을 목록으로 만듭니다.</li>
+<li><strong>2단계</strong>: AI에 목록을 주고 캘린더에 등록할 수 있는 형식(날짜, 제목, 미리 알림 시점)으로 바꿔 달라고 합니다.</li>
+<li><strong>3단계</strong>: 캘린더에 등록하고, 날짜가 맞는지 원본(고지서, 계약서)과 대조합니다.</li>
+</ul>
+<h2>7. 주간 업무 돌아보기</h2>
+<ul>
+<li><strong>1단계</strong>: 한 주 동안 한 일, 매출·지출 메모, 막힌 일을 짧게 적어 둡니다.</li>
+<li><strong>2단계</strong>: 금요일에 이 메모를 AI에 주고 "잘된 것 / 안 된 것 / 다음 주에 할 3가지"로 요약해 달라고 합니다.</li>
+<li><strong>3단계</strong>: 요약을 보고 다음 주 계획을 직접 정합니다. 숫자는 실제 기록만 쓰고, 추정이면 추정이라고 적어 둡니다.</li>
+</ul>
+<h2>시작할 때 지킬 네 가지 원칙</h2>
+<ol>
+<li><strong>작게 시작</strong>: 7가지를 한꺼번에 하지 말고, 가장 자주 하는 일 하나부터 2주 정도 써 봅니다.</li>
+<li><strong>사람이 마지막 확인</strong>: 고객에게 나가는 글, 돈이 오가는 숫자는 반드시 직접 봅니다.</li>
+<li><strong>지시문 저장</strong>: 잘 작동한 지시문(프롬프트)은 문서로 저장해 다음에 그대로 씁니다.</li>
+<li><strong>민감한 정보 최소화</strong>: 고객 개인정보, 계좌 정보는 꼭 필요할 때만, 도구의 정책을 확인한 뒤 넣습니다.</li>
+</ol>
+<blockquote>
+<p>업종별 자동화 레시피 모음은 지금 <a href="/lab/s5/">실험실</a>에서 시안으로 반응을 보고 있습니다. 아직 판매하는 상품은 아닙니다.</p>
+</blockquote>
+<h2>마무리</h2>
+<p>AI 자동화의 핵심은 "AI가 다 해 준다"가 아니라 <strong>반복 업무를 초안 단계까지 줄이고, 판단은 내가 한다</strong>는 구조를 만드는 것입니다. 효과는 업무 종류와 쓰는 방식에 따라 다르니, 하나를 골라 직접 시험해 보고 나에게 맞는지 판단해 보세요.</p>
+</article>
+  </main>
+  <footer>HQL · 이 블로그는 AI 에이전트가 초안을 쓰고 자동 검사와 다른 모델의 교차 리뷰를 거쳐 공개합니다. 특정 제품을 추천하지 않으며, 세무·법률 판단은 전문가에게 확인하세요. · 문의 corphql26@gmail.com · <a href="/privacy.html">개인정보 처리방침</a> · 쿠키 없이 방문 수만 셉니다.</footer>
+</div>
+<script data-goatcounter="https://hql.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
