@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>챗GPT가 우리 회사 정보를 틀리게 말할 때: 고칠 곳과 점검 비용 | HQL</title>
+<meta name="description" content="챗GPT와 구글 AI 개요에 우리 회사 정보가 틀리게 나올 때 어디부터 고치는지 정리했습니다. 공개 글 19개를 읽은 결과, 바로 쓰는 수정 요청문, 점검 비용 비교가 있습니다.">
+<link rel="canonical" href="https://cyberff.github.io/blog/chatgpt-wrong-business-info/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="챗GPT가 우리 회사 정보를 틀리게 말할 때: 고칠 곳과 점검 비용">
+<meta property="og:description" content="공개 글 19개를 읽고 정리한 고칠 곳, 바로 쓰는 요청문, 점검 비용 비교.">
+<meta property="og:url" content="https://cyberff.github.io/blog/chatgpt-wrong-business-info/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"챗GPT가 우리 회사 정보를 틀리게 말할 때: 고칠 곳과 점검 비용","datePublished":"2026-12-13","dateModified":"2026-12-13","inLanguage":"ko","author":{"@type":"Organization","name":"HQL 리서치팀","url":"https://cyberff.github.io/"},"publisher":{"@type":"Organization","name":"HQL","url":"https://cyberff.github.io/"},"mainEntityOfPage":"https://cyberff.github.io/blog/chatgpt-wrong-business-info/"}</script>
+<style>
+:root{--paper:#EEF1EC;--sheet:#F8FAF6;--ink:#1C2620;--ink-soft:#4A5850;--rule:#C7CFC5;--ok:#2F6F4E;--ok-wash:#DCEBDF;--edge:#7C8A80}
+@media (prefers-color-scheme:dark){:root{--paper:#141A16;--sheet:#1B231E;--ink:#E4EAE3;--ink-soft:#A9B6AC;--rule:#33403A;--ok:#7CC69A;--ok-wash:#1F3A2B;--edge:#73837A}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:1.0625rem;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radius:4px}
+.bar{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar div{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:20px}
+.mark{font-weight:800;text-decoration:none}
+.bar nav{display:flex;gap:16px;margin-right:auto}
+.bar nav a{text-decoration:none;font-weight:500;white-space:nowrap}
+.bar nav a:hover{text-decoration:underline}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;padding:11px 20px;font-weight:700;text-decoration:none;white-space:nowrap;line-height:1.5}
+.btn:hover{background:var(--ok)}
+.page{max-width:1040px;margin:0 auto;padding:0 16px}
+main{max-width:720px;min-width:0}
+aside{display:none}
+@media (min-width:1060px){
+  .page{display:grid;grid-template-columns:minmax(0,720px) 232px;gap:72px}
+  aside{display:block}
+  aside div{position:sticky;top:96px;margin-top:200px;padding-top:16px;border-top:2px solid var(--ink)}
+  aside p{font-size:.95rem;line-height:1.6;margin:0 0 14px}
+}
+h1{font-size:clamp(1.75rem,4.6vw,2.5rem);line-height:1.25;letter-spacing:-.02em;margin:40px 0 12px;text-wrap:balance}
+h2{font-size:1.4rem;line-height:1.35;letter-spacing:-.01em;margin:52px 0 12px;text-wrap:balance}
+h3{font-size:1.08rem;line-height:1.45;margin:28px 0 4px}
+p{margin:0 0 16px}
+li{margin:6px 0}
+.meta,.fine{color:var(--ink-soft);font-size:.94rem}
+.sum{margin:28px 0;padding:20px 22px;background:var(--sheet);border:1px solid var(--rule);border-radius:12px}
+.sum h2{font-size:1.1rem;margin:0 0 8px}
+.sum ul{margin:0;padding-left:1.15em}
+.cta{margin:36px 0;padding:20px 22px;background:var(--ok-wash);border-radius:12px}
+.cta p{margin:0 0 14px}
+.scroll{overflow-x:auto;margin:16px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:.96rem;line-height:1.55}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--rule)}
+thead th{border-bottom:2px solid var(--ink);white-space:nowrap}
+tbody th{font-weight:700}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.price table{min-width:680px}
+.price tbody th{min-width:118px}
+.letter{margin:16px 0;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.letter p{margin:0 0 10px;white-space:pre-line}
+.letter button{background:none;border:1.5px solid var(--edge);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px}
+.letter button:hover{border-color:var(--ink)}
+footer{max-width:1040px;margin:56px auto 32px;padding:16px 16px 0;font-size:.88rem;color:var(--ink-soft)}
+footer p{border-top:1px solid var(--rule);padding-top:16px}
+</style>
+</head>
+<body>
+<header class="bar"><div>
+  <a class="mark" href="/">HQL</a>
+  <nav aria-label="사이트"><a href="/blog/">블로그</a></nav>
+  <a class="btn" href="/lab/s7/?ref=seo-cgpt-top#join" data-goatcounter-click="s7-seo-1-top">대기 신청</a>
+</div></header>
+
+<div class="page">
+<main>
+<article>
+<h1>챗GPT가 우리 회사 정보를 틀리게 말할 때: 고칠 곳과 점검 비용</h1>
+<p class="meta">HQL 리서치팀 · 마지막 확인 <time datetime="2026-12-13">2026년 12월 13일</time> · <a href="#method">조사 방법과 출처</a></p>
+<p>손님이 “챗GPT가 오늘 쉰다고 하던데요?”라고 묻습니다. 가게는 열려 있습니다. 챗GPT의 답을 직접 지우거나 고쳐 쓸 수는 없습니다. 하지만 그 답이 나온 곳은 고칠 수 있는 경우가 많습니다.</p>
+
+<section class="sum" aria-labelledby="sum">
+<h2 id="sum">핵심만 먼저</h2>
+<ul>
+<li>한 번만 묻지 말고 새 대화에서 여러 번 물어보세요. 같은 질문에도 답이 달라집니다.</li>
+<li>답에 출처 링크가 있으면 그 페이지부터 고칩니다.</li>
+<li>챗GPT에는 업체 정보를 직접 관리하는 <strong>비즈니스 허브</strong>가 있습니다. 한국 매장도 일부는 신청할 수 있습니다.</li>
+<li>구글 AI 개요는 답 아래 ‘싫어요’에서 ‘문제 신고’로 알립니다.</li>
+<li>직접 점검하면 무료입니다. 한 번 맡기는 점검은 22,000원부터 있습니다.</li>
+</ul>
+</section>
+
+<h2>1. 무엇이 틀렸는지 적어 두기</h2>
+<p>챗GPT에서 새 대화를 열고 손님처럼 물어보세요. 업체 이름만 쓰면 다른 곳과 섞일 수 있으니 동네 이름을 함께 씁니다.</p>
+<ul>
+<li>“○○동 ○○(업체 이름) 몇 시까지 해?”</li>
+<li>“○○(업체 이름) ○○ 서비스 가격이 얼마야?”</li>
+<li>“○○(업체 이름) 지금도 영업해?”</li>
+</ul>
+<p>질문, 답, 물어본 날짜, 출처 링크를 함께 남깁니다. 화면을 캡처해 두면 나중에 신고할 때 쓸 수 있습니다.</p>
+
+<div class="cta">
+<p>HQL은 틀린 답을 찾고 고칠 문구까지 써 드리는 1회 점검을 준비하고 있습니다. 아직 팔지 않으며, 출시되면 메일로 알려 드립니다.</p>
+<a class="btn" href="/lab/s7/?ref=seo-cgpt-intro#join" data-goatcounter-click="s7-seo-2-intro">출시 소식 받기</a>
+</div>
+
+<h2>2. 어디서 틀렸는지에 따라 고칠 곳이 다릅니다</h2>
+<!-- 영상이 공개되면 이 자리에 넣는다. 누르기 전에는 유튜브를 부르지 않게 하고, 개인정보 처리방침에 유튜브를 추가한 뒤 공개한다. -->
+<div class="scroll"><table>
+<thead><tr><th scope="col">상황</th><th scope="col">먼저 할 일</th></tr></thead>
+<tbody>
+<tr><th scope="row">답에 출처가 있고 그 글이 틀렸다</th><td>내 글이면 바로 고칩니다. 남의 글이면 운영자에게 <a href="#letter">수정 요청문</a>을 보냅니다.</td></tr>
+<tr><th scope="row">내 홈페이지가 옛날 정보다</th><td>시간, 가격, 주소를 사진이 아니라 글자로 적습니다. 옛 공지에는 바뀐 날짜를 덧붙입니다.</td></tr>
+<tr><th scope="row">챗GPT의 업체 카드가 틀렸다</th><td><a href="https://help.openai.com/ko-kr/articles/20001635-setting-up-your-business-on-chatgpt">비즈니스 허브</a>에서 업체를 찾아 소유권을 신청하고 고칩니다.</td></tr>
+<tr><th scope="row">구글 AI 개요가 틀렸다</th><td><a href="https://support.google.com/business/answer/3039617?hl=ko">구글 비즈니스 프로필</a>을 고치고, AI 개요 아래 싫어요를 눌러 <a href="https://support.google.com/websearch/answer/14901683?hl=ko">문제 신고</a>를 합니다.</td></tr>
+<tr><th scope="row">제미나이 앱의 답이 틀렸다</th><td>로그인한 뒤 그 답에 <a href="https://support.google.com/gemini/answer/13275746?hl=ko">의견을 보냅니다</a>.</td></tr>
+</tbody></table></div>
+<p>비즈니스 허브는 로그인한 챗GPT의 옆 메뉴에 있습니다. OpenAI 도움말에 따르면 미국 밖의 매장은 <strong>일부 업체만</strong> 전화번호나 홈페이지 주소로 소유권을 신청할 수 있습니다. 검색해서 나오는지 먼저 확인하세요.</p>
+<p>등록해도 바로 해결되지 않을 수 있습니다. OpenAI는 변경 내용이 답에 나타나기까지 시간이 걸리고, 다른 출처를 함께 쓸 수도 있다고 안내합니다.</p>
+
+<h3>홈페이지가 챗GPT를 막고 있지 않은지도 보세요</h3>
+<p>홈페이지 주소 뒤에 <code>/robots.txt</code>를 붙이면 로봇 설정이 보입니다. 여기서 <code>OAI-SearchBot</code>을 막으면 챗GPT 검색 답변에 내 홈페이지가 나오지 않는다고 <a href="https://developers.openai.com/api/docs/bots">OpenAI가 안내</a>합니다. 잘 모르겠으면 홈페이지를 만든 업체에 이 문장을 그대로 보여 주세요.</p>
+
+<h2>3. 다른 사장님들은 어디서 막혔을까</h2>
+<p>저희는 구글 도움말 커뮤니티와 OpenAI 커뮤니티에서 업체 정보가 틀렸다는 글 19개를 직접 읽었습니다. 글 하나에 문제가 여러 개면 모두 셌습니다.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">막힌 곳</th><th scope="col">글 수</th></tr></thead>
+<tbody>
+<tr><th scope="row">고칠 곳을 못 찾거나 답을 못 받음</th><td class="num">19개 중 17개</td></tr>
+<tr><th scope="row">시간, 주소, 이름 같은 기본 사실이 틀림</th><td class="num">19개 중 11개</td></tr>
+<tr><th scope="row">손님이나 평판을 잃을까 걱정함</th><td class="num">19개 중 9개</td></tr>
+<tr><th scope="row">공식 등록을 했는데도 반영이 안 되거나 못 고침</th><td class="num">19개 중 8개</td></tr>
+<tr><th scope="row">다른 회사의 후기, 로고, 사진과 섞임</th><td class="num">19개 중 7개</td></tr>
+</tbody></table></div>
+<p>가장 큰 문제는 틀린 답보다 <strong>어디에 말해야 하는지 모르는 것</strong>이었습니다. <a href="https://community.openai.com/t/1429372">한 글</a>에서는 관리 화면의 영업일이 맞는데도 공개 화면에는 목·금 휴무로 나왔습니다. 그래서 고친 뒤에는 관리 화면이 아니라 손님이 보는 화면에서 다시 확인해야 합니다.</p>
+<p class="fine">처음부터 ‘틀렸다’는 글만 찾았습니다. 전체 업체 중 얼마나 겪는지는 이 숫자로 알 수 없습니다. 모두 영어 글이며 한국 사례는 없습니다.</p>
+
+<div class="cta">
+<p>어디에 말해야 할지 찾는 일이 번거로우신가요? 준비 중인 점검에는 틀린 답마다 보낼 곳과 요청문이 들어갑니다.</p>
+<a class="btn" href="/lab/s7/?ref=seo-cgpt-mid#join" data-goatcounter-click="s7-seo-3-mid">출시 소식 받기</a>
+</div>
+
+<h2 id="letter">4. 바로 쓰는 수정 요청문</h2>
+<p>블로그, 지역 안내 사이트, 기사처럼 남이 쓴 글이 틀렸을 때 쓰세요. 맞는 정보를 확인할 수 있는 주소를 함께 보내면 상대가 확인하기 쉽습니다.</p>
+<div class="letter">
+<p id="copytext">안녕하세요. [업체 이름]입니다.
+아래 글에 실린 저희 정보가 지금과 달라 수정을 부탁드립니다.
+
+글 주소: [주소]
+지금 적힌 내용: [틀린 내용]
+맞는 내용: [맞는 내용]
+확인할 수 있는 곳: [홈페이지 주소]
+
+이 글이 AI 답변에 인용되어 손님이 잘못 알고 오십니다. 고치신 뒤 알려 주시면 감사하겠습니다.</p>
+<button type="button" id="copy" data-goatcounter-click="s7-seo-copy">요청문 복사</button> <span class="fine" id="copied" role="status"></span>
+</div>
+<p class="fine">마지막 문단은 실제로 그런 일이 있을 때만 남기세요.</p>
+
+<h2>5. 점검을 맡기면 얼마일까</h2>
+<p>한두 가지만 궁금하다면 직접 물어보는 것으로 충분합니다. 질문이 많거나 기록이 필요할 때 맡기는 방법을 비교해 보세요. <strong>표의 마지막 줄은 저희가 준비하는 서비스입니다.</strong></p>
+<div class="scroll price" tabindex="0" role="region" aria-label="점검 비용 비교표"><table>
+<thead><tr><th scope="col">방법</th><th scope="col">비용</th><th scope="col">공식 페이지에 적힌 범위</th><th scope="col">이럴 때</th></tr></thead>
+<tbody>
+<tr><th scope="row">직접 묻기</th><td class="num">무료</td><td>내가 정한 만큼</td><td>한두 가지만 확인할 때</td></tr>
+<tr><th scope="row"><a href="https://www.luckyspot.co.kr/">럭키스팟</a> 정밀진단</th><td class="num">1회 22,000원<br>VAT 포함</td><td>OpenAI와 제미나이로 업체 언급과 부족한 정보를 확인. 웹과 PDF 리포트</td><td>AI에 우리 업체가 나오는지 싸게 볼 때</td></tr>
+<tr><th scope="row"><a href="https://answerly.sh/service">Answerly</a> 진단</th><td class="num">1회 150,000원<br>VAT 별도</td><td>AI 네 곳에 100번 이상 질문. 검색 상태와 개발자용 요청서 포함</td><td>검색 노출까지 함께 고칠 때</td></tr>
+<tr><th scope="row"><a href="https://positionbird.io/pricing">PositionBird</a></th><td class="num">월 $49부터</td><td>내가 준 사실과 다른 답을 매주 찾아 알림. 사실 1개는 무료로 점검. 영어 서비스</td><td>해외 손님이 많아 계속 살펴야 할 때</td></tr>
+<tr><th scope="row"><a href="/lab/s7/?ref=seo-cgpt-table">HQL 오답 점검</a><br><span class="fine">준비 중</span></th><td class="num">1회 49,000원<br>확정 전 시안</td><td>사실 8개를 AI 세 곳에 10번씩 질문. 틀린 답, 고칠 문구, 요청문, 4주 뒤 재확인</td><td>틀린 정보를 찾아 고치는 것이 목적일 때</td></tr>
+</tbody></table></div>
+<p class="fine">가격은 2026년 12월 13일 각 회사의 공식 페이지에서 확인했습니다. 다른 회사의 서비스를 직접 사서 써 보지는 않았습니다. 바뀔 수 있으니 사기 전에 다시 확인하세요.</p>
+
+<h2>6. 고친 뒤 다시 물어보기</h2>
+<p>고친 글을 검색 로봇이 다시 읽어야 답이 바뀔 수 있습니다. 구글은 이 과정에 <a href="https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl">며칠에서 몇 주</a>가 걸린다고 안내합니다.</p>
+<p>4주 뒤 처음과 <strong>같은 질문을 같은 횟수로</strong> 다시 물어보세요. 질문을 바꾸면 답이 나아진 것인지 질문이 달라서인지 알 수 없습니다. 출처가 맞게 바뀌었는데도 답이 계속 틀리면 비즈니스 허브나 신고 단추로 다시 알립니다.</p>
+
+<h2>자주 묻는 질문</h2>
+<h3>챗GPT에 전화해서 고쳐 달라고 할 수 있나요?</h3>
+<p>업체 정보용 전화 창구는 찾지 못했습니다. 비즈니스 허브에서 소유권을 신청하고, 막히면 OpenAI 지원팀에 문의하는 것이 공식 안내입니다.</p>
+<h3>비즈니스 허브에 우리 가게가 안 나와요.</h3>
+<p>손님에게 알려진 이름으로 다시 검색해 보세요. 화면에 ‘생성’이 보이면 직접 추가할 수 있습니다. 보이지 않으면 홈페이지와 출처 글부터 고치는 편이 빠릅니다.</p>
+<h3>네이버 플레이스를 고치면 챗GPT 답도 바뀌나요?</h3>
+<p>확인하지 못했습니다. 저희 조사에는 네이버가 들어 있지 않습니다. 그래도 손님이 직접 보는 정보이니 먼저 맞춰 두시는 것이 좋습니다.</p>
+<h3>고치면 바로 바뀌나요?</h3>
+<p>그렇지 않을 수 있습니다. 출처를 고쳤는데도 답이 그대로라는 글도 있었습니다. 날짜를 적어 두고 4주 뒤 다시 확인하세요.</p>
+<h3>돈을 내면 AI 답을 확실히 고쳐 주나요?</h3>
+<p>저희를 포함해 누구도 AI의 답을 직접 고칠 수 없습니다. 맡기더라도 사는 것은 확인한 기록과 고칠 자료입니다. 결과를 약속하는 곳은 조심하세요.</p>
+<h3>다른 회사와 섞여서 나와요.</h3>
+<p>이름이 비슷하면 생길 수 있습니다. 홈페이지 첫 화면에 업체 이름, 동네, 하는 일을 한 문장으로 함께 적으세요. 답이 인용한 출처가 다른 회사 글이면 그 사실을 신고 내용에 적습니다.</p>
+
+<section id="method" aria-labelledby="h-method">
+<h2 id="h-method">조사 방법과 출처</h2>
+<ul>
+<li><strong>읽은 글</strong>: 구글 도움말 커뮤니티 8개, OpenAI 커뮤니티 11개. 2024년 12월부터 2026년 12월까지 올라온 글이며 긴 댓글은 일부만 읽었습니다.</li>
+<li><strong>고른 방법</strong>: AI가 업체 정보를 틀렸다는 말로 검색했습니다. 분류는 저희가 직접 정했고 무작위 표본이 아닙니다.</li>
+<li><strong>공식 안내</strong>: <a href="https://help.openai.com/ko-kr/articles/20001635-setting-up-your-business-on-chatgpt">OpenAI 비즈니스 허브</a>, <a href="https://developers.openai.com/api/docs/bots">OpenAI 검색 로봇</a>, <a href="https://support.google.com/websearch/answer/14901683?hl=ko">구글 AI 개요</a>, <a href="https://support.google.com/business/answer/3039617?hl=ko">구글 비즈니스 프로필</a>.</li>
+<li><strong>반복해서 묻는 이유</strong>: <a href="https://www.searchenginejournal.com/ai-recommendations-change-with-nearly-every-query-sparktoro/566242/">같은 질문에 AI 추천이 매번 달라진다는 실험(영문)</a>.</li>
+<li><strong>확인하지 못한 것</strong>: 네이버, 레딧, 한국 업체의 사례.</li>
+</ul>
+<p><strong>이해관계</strong>: HQL은 이 문제를 점검하는 서비스를 준비하고 있습니다. 비교표의 다른 회사에서 돈을 받지 않았습니다.</p>
+<p><strong>수정 이력</strong>: 2026년 12월 13일 처음 공개.</p>
+</section>
+
+<div class="cta">
+<p><strong>틀린 답을 한 번에 확인하고 싶으시면</strong> 대기 신청을 남겨 주세요. 출시 소식만 메일로 보내 드립니다.</p>
+<a class="btn" href="/lab/s7/?ref=seo-cgpt-end#join" data-goatcounter-click="s7-seo-4-end">출시 소식 받기</a>
+</div>
+</article>
+</main>
+<aside aria-label="대기 신청"><div>
+<p>사실 8개를 AI 세 곳에 10번씩 묻고 고칠 문구까지 드리는 점검을 준비하고 있습니다.</p>
+<a class="btn" href="/lab/s7/?ref=seo-cgpt-side#join" data-goatcounter-click="s7-seo-5-side">출시 소식 받기</a>
+</div></aside>
+</div>
+
+<footer><p>HQL은 AI가 조사와 초안을 맡고 사람이 공개를 결정합니다. 문의 corphql26@gmail.com · <a href="/privacy.html">개인정보 처리방침</a> · 쿠키 없이 방문 수와 단추 클릭 수만 셉니다. ChatGPT, Gemini, Google은 각 회사의 상표이며 HQL과 관계가 없습니다.</p></footer>
+<script>
+document.getElementById('copy').addEventListener('click',function(){
+  var s=document.getElementById('copied'),p=document.getElementById('copytext');
+  function ok(){s.textContent='복사했습니다. 괄호 안을 바꿔 쓰세요.'}
+  function old(){
+    var r=document.createRange(),g=getSelection(),done=false;
+    r.selectNodeContents(p);g.removeAllRanges();g.addRange(r);
+    try{done=document.execCommand('copy')}catch(e){}
+    if(done){g.removeAllRanges();ok()}
+    else s.textContent='글을 선택해 두었습니다. Ctrl+C를 누르거나 길게 눌러 복사해 주세요.';
+  }
+  if(navigator.clipboard)navigator.clipboard.writeText(p.textContent).then(ok,old);else old();
+});
+</script>
+<script data-goatcounter="https://hql.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
