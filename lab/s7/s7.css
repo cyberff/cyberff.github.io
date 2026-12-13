@@ -9,7 +9,7 @@
   }
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;font-size:1.0625rem;line-height:1.65;overflow-wrap:break-word}
 :lang(ko) body,body:lang(ko){word-break:keep-all}
 a{color:inherit}
@@ -81,5 +81,5 @@ summary{font-weight:600;cursor:pointer}
 details p{margin:10px 0 4px;color:var(--ink-soft)}
 footer{border-top:1px solid var(--rule);padding:28px 0 48px;color:var(--ink-soft);font-size:.94rem}
 footer p{max-width:80ch}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cells i{transition:none}}
+@media (prefers-reduced-motion:reduce){.cells i{transition:none}}
 .nb{white-space:nowrap}
