@@ -104,6 +104,8 @@ th{color:var(--soft)}
 .wants{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 .wants button{padding:11px 16px}
 .wants button[aria-pressed="true"]{background:var(--wash);border-color:var(--mark)}
+.wants button:disabled{opacity:.5;cursor:default;border-color:var(--rule)}
+#same+.next{padding-top:12px}
 footer{margin-top:40px;padding:22px 0 44px;border-top:1px solid var(--rule);color:var(--soft);font-size:.9rem}
 footer p{margin:0 0 6px;max-width:78ch}
 @media (max-width:560px){

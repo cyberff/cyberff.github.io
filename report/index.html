@@ -73,6 +73,16 @@
         </div>
         <section id="warn-box"><h3>숫자를 믿기 전에 확인하세요</h3><ul id="warns"></ul><div id="columns" class="cols"></div></section>
       </div>
+      <section class="next no-print" id="same" aria-labelledby="same-title" hidden>
+        <h2 id="same-title">쇼핑몰 화면의 매출과 같나요?</h2>
+        <p>같은 날짜의 매출과 비교해 주세요. 어느 단추를 눌렀는지만 세고, 금액과 파일은 보내지 않습니다.</p>
+        <div class="wants">
+          <button type="button" data-same="yes">같아요</button>
+          <button type="button" data-same="more">리포트가 더 많아요</button>
+          <button type="button" data-same="less">리포트가 더 적어요</button>
+        </div>
+        <p id="same-done" role="status" aria-live="polite"></p>
+      </section>
       <section class="next no-print" aria-labelledby="next-title">
         <h2 id="next-title">매일 쓰려면 무엇이 더 필요하세요?</h2>
         <p>아직 없는 기능입니다. 많이 누르신 것부터 만들겠습니다.</p>
@@ -88,7 +98,7 @@
 
   <footer>
     <p>HQL · 문의 corphql26@gmail.com · <a href="/privacy.html">개인정보 처리방침</a></p>
-    <p>쿠키 없이 방문 수, 리포트를 만든 횟수, 위 기능 단추를 누른 횟수만 셉니다. 파일 이름과 내용은 세지 않습니다. 시험 운영 중이라 계산이 틀릴 수 있으니 중요한 결정 전에는 쇼핑몰 화면의 매출과 맞춰 보세요.</p>
+    <p>쿠키 없이 방문 수, 리포트를 만든 횟수, 결과 아래 단추를 누른 횟수만 셉니다. 파일 이름과 내용은 세지 않습니다. 시험 운영 중이라 계산이 틀릴 수 있으니 중요한 결정 전에는 쇼핑몰 화면의 매출과 맞춰 보세요.</p>
   </footer>
 </div>
 <div id="tip" class="tip" hidden></div>

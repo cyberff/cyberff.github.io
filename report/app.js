@@ -37,6 +37,7 @@ async function run(next, isDemo) {
     let target = d.lastCommon;
     if (target >= today) target = all.filter(x => x < today).at(-1) || target; // 오늘은 아직 끝나지 않았다
     say("");
+    askSame(isDemo);
     show("report"); // 먼저 보여야 그래프 폭을 잴 수 있다
     render(target);
     $("r-title").focus({ preventScroll: true });
@@ -223,6 +224,22 @@ for (const b of document.querySelectorAll("[data-want]")) b.onclick = () => {
   if (b.getAttribute("aria-pressed") === "true") return;
   b.setAttribute("aria-pressed", "true"); count(`report-want-${b.dataset.want}`);
   $("want-done").textContent = "알려 주셔서 고맙습니다. 누른 횟수만 세고 다른 정보는 받지 않습니다.";
+};
+const SAME = {
+  yes: "알려 주셔서 고맙습니다.",
+  more: "알려 주셔서 고맙습니다. 주문 상태 열이 없는 파일이면 취소와 반품이 매출에 남아 있을 수 있습니다. 쇼핑몰 화면의 매출이 할인이나 배송비를 어떻게 계산하는지도 확인해 주세요.",
+  less: "알려 주셔서 고맙습니다. 리포트는 취소와 반품을 뺀 금액입니다. 쇼핑몰 화면이 이를 포함하는지, 배송비를 더하는지, 날짜 기준이 주문일인지 결제일인지 확인해 주세요.",
+};
+const sameButtons = document.querySelectorAll("[data-same]");
+function askSame(isDemo) { // 새 파일을 읽으면 다시 묻는다. 예시에는 묻지 않는다
+  $("same").hidden = isDemo; $("same-done").textContent = "";
+  for (const b of sameButtons) { b.setAttribute("aria-pressed", "false"); b.disabled = false; }
+}
+for (const b of sameButtons) b.onclick = () => {
+  if (b.getAttribute("aria-pressed") === "true") return;
+  b.setAttribute("aria-pressed", "true"); count(`report-same-${b.dataset.same}`);
+  for (const other of sameButtons) other.disabled = other !== b;
+  $("same-done").textContent = SAME[b.dataset.same];
 };
 let depth = 0;
 addEventListener("dragenter", e => { e.preventDefault(); depth++; $("drop").classList.add("over"); });
