@@ -18,7 +18,10 @@ const ALIASES = {
 };
 const ORDER_LEVEL = ["총결제금액", "결제금액", "총주문금액", "주문금액", "합계", "합계금액"];
 const CANCEL = ["취소", "반품", "환불"];
-const KEEP = ["철회", "거부"];
+const KEEP_WORD = ["철회", "거부", "거절"];
+const KEEP = /(취소|반품|환불)(요청|신청|접수|처리)?(철회|거부|거절)/; // 취소 낱말 바로 뒤에 붙을 때만 살아 있는 주문
+const DONE = /(취소|반품|환불)(처리)?완료(?!철회)/; // "반품완료(수취거부)"는 끝난 반품이다
+const UNPAID = /^(?:(무통장)?(입금|결제)(전|대기|대기중|예정|확인중)|미(입금|결제))$/; // 아직 돈을 받지 않은 주문
 const KEEP_EXACT = new Set([
   ...CANCEL.flatMap(c => ["없음", "아님", "안함", "불가"].map(s => c + s)), ...CANCEL.map(c => "미" + c)]);
 const YES = new Set(["y", "yes", "true", "1", "1.0", "예", "o"]);
@@ -238,21 +241,31 @@ function statusColumns(header) {
   const state = [], flag = [];
   header.forEach((h, i) => {
     const n = norm(h);
+    if (n === "상품상태") return; // 새 상품인지 반품 상품인지 적는 열
     if (n === "status" || n.includes("상태") || n.includes("클레임")) state.push(i);
     else if (n.endsWith("여부") && CANCEL.some(c => n.includes(c))) flag.push(i);
   });
   return [state, flag];
 }
 
-const saysCancel = v => CANCEL.some(c => v.includes(c)) && !KEEP_EXACT.has(v) && !KEEP.some(k => v.includes(k));
+function readCancel(v) { // "cancel" 취소, "keep" 살아 있음, "unknown" 알 수 없음, "" 관계없는 값
+  if (!CANCEL.some(c => v.includes(c))) return "";
+  if (DONE.test(v)) return "cancel";
+  if (KEEP_EXACT.has(v) || KEEP.test(v)) return "keep";
+  return KEEP_WORD.some(k => v.includes(k)) ? "unknown" : "cancel";
+}
 
 export function isCancelled(r, state, flag) {
   let unknown = false;
-  for (const i of state) if (saysCancel(norm(r[i]))) return [true, false];
+  for (const i of state) {
+    const said = readCancel(norm(r[i]));
+    if (said === "cancel") return [true, false];
+    if (said === "unknown") unknown = true;
+  }
   for (const i of flag) {
-    const v = norm(r[i]);
-    if (YES.has(v) || saysCancel(v)) return [true, false];
-    if (!NO.has(v) && !CANCEL.some(c => v.includes(c))) unknown = true;
+    const v = norm(r[i]), said = readCancel(v);
+    if (YES.has(v) || said === "cancel") return [true, false];
+    if (!NO.has(v) && said !== "keep") unknown = true;
   }
   return [false, unknown];
 }
@@ -267,7 +280,7 @@ export async function loadOrders(buf, override) {
   const [state, flag] = statusColumns(header);
   if (override && override.status != null && !state.includes(cols.status)) state.push(cols.status);
   const ids = new Map(), rows = [], byOrder = new Map();
-  const info = { header: header.map(text), cols, columns: Object.fromEntries(Object.entries(cols).map(([k, i]) => [k, text(header[i])])), cancelled: 0, unknownFlag: 0, skipped: 0, warnings: [] };
+  const info = { header: header.map(text), cols, columns: Object.fromEntries(Object.entries(cols).map(([k, i]) => [k, text(header[i])])), cancelled: 0, unpaid: 0, unknownFlag: 0, skipped: 0, warnings: [] };
   const cell = (r, k) => (k in cols ? r[cols[k]] ?? null : null);
 
   for (let n = hi + 1; n < table.length; n++) {
@@ -275,6 +288,7 @@ export async function loadOrders(buf, override) {
     if (Array.from(r).every(c => c === null || c === undefined || c === "")) continue;
     const [cancelled, unknown] = isCancelled(r, state, flag);
     if (cancelled) { info.cancelled++; continue; }
+    if (state.some(i => UNPAID.test(norm(r[i])))) { info.unpaid++; continue; }
     if (unknown) info.unknownFlag++;
     const date = toDate(cell(r, "date"), date1904), product = text(cell(r, "product")).trim();
     const qty = "qty" in cols ? toNum(cell(r, "qty")) : 1;
@@ -293,8 +307,9 @@ export async function loadOrders(buf, override) {
 
   const w = info.warnings, has = header.map(norm);
   if (info.skipped) w.push(`날짜, 상품명, 금액 중 하나를 읽지 못한 ${info.skipped}줄은 뺐습니다. 합계 줄이면 괜찮습니다.`);
+  if (info.unpaid) w.push(`입금대기처럼 결제 전으로 표시된 ${info.unpaid}줄은 뺐습니다.`);
   if (!state.length && !flag.length) w.push("주문 상태 열이 없어 취소와 반품을 빼지 못했습니다.");
-  if (info.unknownFlag) w.push(`취소 여부를 알 수 없는 ${info.unknownFlag}줄을 매출에 넣었습니다.`);
+  if (info.unknownFlag) w.push(`취소인지 알 수 없는 ${info.unknownFlag}줄을 매출에 넣었습니다.`);
   const used = new Set([...Object.values(cols), ...state, ...flag]);
   const unused = info.header.filter((h, i) => !used.has(i) && CANCEL.some(c => norm(h).includes(c)));
   if (unused.length) w.push(`취소나 반품과 관련된 열을 쓰지 않았습니다: ${unused.join(", ")}`);
@@ -302,6 +317,7 @@ export async function loadOrders(buf, override) {
   if (hasAmount && same.length > 1 && !(override && override.amount != null)) w.push(`금액 열이 여러 개(${same.join(", ")})라 "${info.columns.amount}"을 썼습니다. 다르면 아래에서 바꿔 주세요.`);
   if (!("order_id" in cols)) w.push("주문번호 열이 없어 한 줄을 주문 1건으로 셌습니다.");
   else if (has[cols.order_id] === "상품주문번호") w.push("상품주문번호만 있어 주문 수가 실제보다 많을 수 있습니다.");
+  if ([...ids.keys()].some(k => /^\d(\.\d+)?e\+\d+$/i.test(k))) w.push("주문번호가 2.02E+15처럼 줄어 있어 주문 수와 객단가가 틀릴 수 있습니다. 엑셀에서 다시 저장한 파일 말고 쇼핑몰에서 받은 원본을 올려 주세요.");
   const multi = [...byOrder.values()].filter(a => a.length > 1);
   if (hasAmount && multi.length >= 3 && multi.filter(a => new Set(a).size === 1).length / multi.length > 0.8) w.push("상품이 여러 개인 주문의 금액이 줄마다 같습니다. 주문 전체 금액이 반복된 것이면 매출이 실제보다 큽니다.");
   info.rows = rows.length;
