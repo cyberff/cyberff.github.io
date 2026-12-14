@@ -21,12 +21,16 @@ const CANCEL = ["취소", "반품", "환불"];
 const KEEP_WORD = ["철회", "거부", "거절"];
 const KEEP = /(취소|반품|환불)(요청|신청|접수|처리)?(철회|거부|거절)/; // 취소 낱말 바로 뒤에 붙을 때만 살아 있는 주문
 const DONE = /(취소|반품|환불)(처리)?완료(?!철회)/; // "반품완료(수취거부)"는 끝난 반품이다
-const UNPAID = /^(?:(무통장)?(입금|결제)(전|대기|대기중|예정|확인중)|미(입금|결제))$/; // 아직 돈을 받지 않은 주문
+const UNPAID = /^(?:(무통장)?(입금|결제)(전|대기|대기중|예정|확인중)|미(입금|결제)|unpaid|payment(waiting|pending)|(pending|awaiting)payment)$/; // 아직 돈을 받지 않은 주문
+const EN_CANCEL = /cancel|refund|return/; // Cancelled, Refunded, CANCEL_REQUEST, RETURN_REJECT
+const EN_KEEP = /reject|withdraw|denied|declined|^(not?|non|un)-?(cancel|refund|return)/;
+const TOTAL = /^(?:(총|누)?(합계|소계|총계|누계|계)|(sub|grand)?total)$/;
+const SHORT_ID = /^\d(\.\d+)?e\+\d+$/i; // 엑셀이 줄여 버린 주문번호
 const KEEP_EXACT = new Set([
   ...CANCEL.flatMap(c => ["없음", "아님", "안함", "불가"].map(s => c + s)), ...CANCEL.map(c => "미" + c)]);
 const YES = new Set(["y", "yes", "true", "1", "1.0", "예", "o"]);
 const NO = new Set(["", "n", "no", "false", "0", "0.0", "아니오", "아니요", "x", "-", "정상", "해당없음", "없음"]);
-const DROP = 0.5, SURGE = 1.8;
+const DROP = 0.5, SURGE = 1.8, OFTEN = 3; // OFTEN: 최근 7일 중 이만큼은 팔려야 상품의 변화를 알린다
 const MAX_FILE = 30 * 1024 * 1024, MAX_INFLATED = 400 * 1024 * 1024;
 
 export const FIELD_LABEL = {
@@ -241,15 +245,15 @@ function statusColumns(header) {
   const state = [], flag = [];
   header.forEach((h, i) => {
     const n = norm(h);
-    if (n === "상품상태") return; // 새 상품인지 반품 상품인지 적는 열
-    if (n === "status" || n.includes("상태") || n.includes("클레임")) state.push(i);
-    else if (n.endsWith("여부") && CANCEL.some(c => n.includes(c))) flag.push(i);
+    if (n === "상품상태" || n.includes("가능")) return; // 새 상품인지, 반품할 수 있는지만 적는 열
+    if (CANCEL.some(c => n.includes(c)) && /(여부|구분|유형|상태)$/.test(n)) flag.push(i); // 취소상태처럼 Y로도 적는 열
+    else if (n.endsWith("status") || n.includes("상태") || n.includes("클레임")) state.push(i);
   });
   return [state, flag];
 }
 
 function readCancel(v) { // "cancel" 취소, "keep" 살아 있음, "unknown" 알 수 없음, "" 관계없는 값
-  if (!CANCEL.some(c => v.includes(c))) return "";
+  if (!CANCEL.some(c => v.includes(c))) return !EN_CANCEL.test(v) ? "" : EN_KEEP.test(v) ? "keep" : "cancel";
   if (DONE.test(v)) return "cancel";
   if (KEEP_EXACT.has(v) || KEEP.test(v)) return "keep";
   return KEEP_WORD.some(k => v.includes(k)) ? "unknown" : "cancel";
@@ -271,6 +275,19 @@ export function isCancelled(r, state, flag) {
 }
 
 // ---------- 주문 읽기 ----------
+const blank = v => v === null || v === undefined || v === "";
+const FILL = ["date", "order_id", "channel", "status"];
+
+// 셀이 병합된 파일은 둘째 상품부터 주문번호와 날짜가 비어 있다. 윗줄 주문의 상품인지 본다.
+function isContinued(r, cols, above) {
+  const at = k => (k in cols ? r[cols[k]] ?? null : null);
+  if (!blank(at("date")) || !text(at("product")).trim()) return false;
+  const id = text(at("order_id")).trim();
+  if (id && id !== text(above.cells.order_id).trim()) return false;
+  const money = "amount" in cols ? ["amount"] : ["qty", "unit_price"];
+  return money.every(k => toNum(at(k)) !== null) && !Array.from(r).some(c => TOTAL.test(norm(c)));
+}
+
 export async function loadOrders(buf, override) {
   const { table, date1904 } = await readTable(buf);
   const [hi] = findHeader(table);
@@ -279,14 +296,30 @@ export async function loadOrders(buf, override) {
   const hasAmount = "amount" in cols;
   const [state, flag] = statusColumns(header);
   if (override && override.status != null && !state.includes(cols.status)) state.push(cols.status);
-  const ids = new Map(), rows = [], byOrder = new Map();
-  const info = { header: header.map(text), cols, columns: Object.fromEntries(Object.entries(cols).map(([k, i]) => [k, text(header[i])])), cancelled: 0, unpaid: 0, unknownFlag: 0, skipped: 0, warnings: [] };
+  const ids = new Map(), rows = [], byOrder = new Map(), seen = new Map();
+  let above = null;
+  const info = { header: header.map(text), cols, columns: Object.fromEntries(Object.entries(cols).map(([k, i]) => [k, text(header[i])])), cancelled: 0, unpaid: 0, unknownFlag: 0, skipped: 0, continued: 0, warnings: [] };
   const cell = (r, k) => (k in cols ? r[cols[k]] ?? null : null);
 
   for (let n = hi + 1; n < table.length; n++) {
-    const r = table[n];
+    const r = Array.from(table[n]);
     if (Array.from(r).every(c => c === null || c === undefined || c === "")) continue;
-    const [cancelled, unknown] = isCancelled(r, state, flag);
+    let joined = null;
+    if (above && "order_id" in cols && isContinued(r, cols, above)) {
+      joined = above;
+      for (const k of FILL) if (k in cols && blank(cell(r, k))) r[cols[k]] = above.cells[k];
+      info.continued++;
+    }
+    let [cancelled, unknown] = isCancelled(r, state, flag);
+    if (joined?.cancelled && !cancelled) unknown = true; // 윗줄만 취소인지 주문 전체가 취소인지 알 수 없다
+    const keyId = text(cell(r, "order_id")).trim(), keyDate = toDate(cell(r, "date"), date1904);
+    if (keyId && keyDate) {
+      if (!joined) above = { cells: Object.fromEntries(FILL.map(k => [k, cell(r, k)])), cancelled };
+      if (!SHORT_ID.test(keyId)) {
+        if (!seen.has(keyId)) seen.set(keyId, new Set());
+        seen.get(keyId).add(JSON.stringify([keyDate, text(cell(r, "product")).trim(), text(cell(r, "channel")).trim()]));
+      }
+    } else if (!joined) above = null;
     if (cancelled) { info.cancelled++; continue; }
     if (state.some(i => UNPAID.test(norm(r[i])))) { info.unpaid++; continue; }
     if (unknown) info.unknownFlag++;
@@ -306,30 +339,34 @@ export async function loadOrders(buf, override) {
   if (!rows.length) throw new OrderFileError("읽을 수 있는 주문이 없습니다. 날짜와 금액 열을 확인해 주세요.", { header: info.header, cols, missing: [], orderLevel: [] });
 
   const w = info.warnings, has = header.map(norm);
-  if (info.skipped) w.push(`날짜, 상품명, 금액 중 하나를 읽지 못한 ${info.skipped}줄은 뺐습니다. 합계 줄이면 괜찮습니다.`);
+  if (info.skipped) w.push(`날짜, 상품명, 금액 중 하나를 읽지 못한 ${info.skipped}줄은 뺐습니다. 합계 줄이 아니면 매출이 실제보다 적습니다.`);
+  if (info.continued) w.push(`주문번호와 날짜가 빈 ${info.continued}줄은 바로 윗줄 주문의 상품으로 셌습니다.`);
   if (info.unpaid) w.push(`입금대기처럼 결제 전으로 표시된 ${info.unpaid}줄은 뺐습니다.`);
   if (!state.length && !flag.length) w.push("주문 상태 열이 없어 취소와 반품을 빼지 못했습니다.");
   if (info.unknownFlag) w.push(`취소인지 알 수 없는 ${info.unknownFlag}줄을 매출에 넣었습니다.`);
   const used = new Set([...Object.values(cols), ...state, ...flag]);
-  const unused = info.header.filter((h, i) => !used.has(i) && CANCEL.some(c => norm(h).includes(c)));
+  const unused = info.header.filter((h, i) => !used.has(i) && !norm(h).includes("가능") && (CANCEL.some(c => norm(h).includes(c)) || EN_CANCEL.test(norm(h))));
   if (unused.length) w.push(`취소나 반품과 관련된 열을 쓰지 않았습니다: ${unused.join(", ")}`);
   const same = info.header.filter(h => N_ALIASES.amount.includes(norm(h)));
   if (hasAmount && same.length > 1 && !(override && override.amount != null)) w.push(`금액 열이 여러 개(${same.join(", ")})라 "${info.columns.amount}"을 썼습니다. 다르면 아래에서 바꿔 주세요.`);
   if (!("order_id" in cols)) w.push("주문번호 열이 없어 한 줄을 주문 1건으로 셌습니다.");
   else if (has[cols.order_id] === "상품주문번호") w.push("상품주문번호만 있어 주문 수가 실제보다 많을 수 있습니다.");
-  if ([...ids.keys()].some(k => /^\d(\.\d+)?e\+\d+$/i.test(k))) w.push("주문번호가 2.02E+15처럼 줄어 있어 주문 수와 객단가가 틀릴 수 있습니다. 엑셀에서 다시 저장한 파일 말고 쇼핑몰에서 받은 원본을 올려 주세요.");
+  if ([...ids.keys()].some(k => SHORT_ID.test(k))) w.push("주문번호가 2.02E+15처럼 줄어 있어 주문 수와 객단가가 틀릴 수 있습니다. 엑셀에서 다시 저장한 파일 말고 쇼핑몰에서 받은 원본을 올려 주세요.");
   const multi = [...byOrder.values()].filter(a => a.length > 1);
   if (hasAmount && multi.length >= 3 && multi.filter(a => new Set(a).size === 1).length / multi.length > 0.8) w.push("상품이 여러 개인 주문의 금액이 줄마다 같습니다. 주문 전체 금액이 반복된 것이면 매출이 실제보다 큽니다.");
   info.rows = rows.length;
   info.firstDate = rows.reduce((a, r) => (r.date < a ? r.date : a), rows[0].date);
   info.lastDate = rows.reduce((a, r) => (r.date > a ? r.date : a), rows[0].date);
-  info.ids = new Set([...ids.keys()].filter(k => !k.startsWith("row")));
+  info.seen = new Map([...seen].map(([k, lines]) => [k, { oid: ids.get(k), lines }]));
   return { rows, info };
 }
 
 async function digest(buf) {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf))).join(",");
 }
+
+/** 지난 기간만 담은 파일(예: 12월 파일과 함께 올린 11월 파일)을 뺀 나머지 */
+const currentFiles = infos => infos.filter(i => !infos.some(o => o.firstDate > i.lastDate));
 
 /** files: [{name, buf, override}] → {rows, infos, warnings} */
 export async function loadMany(files) {
@@ -339,7 +376,8 @@ export async function loadMany(files) {
     if (seenFile.has(h)) throw new OrderFileError(`"${f.name}"과 똑같은 파일이 이미 있습니다. 매출이 두 배가 되므로 하나만 올려 주세요.`);
     seenFile.add(h);
   }
-  const rows = [], infos = [], warnings = [];
+  let rows = [];
+  const infos = [], warnings = [], top = [];
   for (const [k, f] of files.entries()) {
     let part;
     try { part = await loadOrders(f.buf, f.override); } catch (err) { err.fileIndex = k; throw err; }
@@ -347,14 +385,26 @@ export async function loadMany(files) {
     infos.push(part.info);
     for (const w of part.info.warnings) warnings.push(files.length > 1 ? `${f.name}: ${w}` : w);
   }
-  const seen = new Set();
-  for (const info of infos) {
-    const dup = [...info.ids].filter(i => seen.has(i)).length;
-    if (dup) warnings.push(`여러 파일에 주문번호가 같은 주문이 ${dup}건 있습니다. 같은 주문이 두 번 더해졌는지 확인해 주세요.`);
-    info.ids.forEach(i => seen.add(i));
-    delete info.ids;
+  // 같은 주문이 여러 파일에 있으면 마지막 주문일이 가장 늦은 파일 것만 센다.
+  // 주문번호가 같아도 날짜, 상품명, 채널이 모두 같은 줄이 없으면 다른 쇼핑몰의 주문으로 본다.
+  const kept = new Map(), drop = new Set();
+  let dup = 0;
+  const newest = infos.map((_, k) => k).sort((a, b) => (infos[a].lastDate === infos[b].lastDate ? b - a : infos[a].lastDate < infos[b].lastDate ? 1 : -1));
+  for (const k of newest) {
+    for (const [id, { oid, lines }] of infos[k].seen) {
+      const others = kept.get(id) || [];
+      if (others.some(o => [...lines].some(l => o.has(l)))) { dup++; drop.add(`${k}:${oid}`); } else kept.set(id, [...others, lines]);
+    }
+    delete infos[k].seen;
   }
-  const last = [...new Set(infos.map(i => i.lastDate))].sort(), first = [...new Set(infos.map(i => i.firstDate))].sort();
+  rows = rows.filter(r => !drop.has(r.order_id));
+  if (dup) top.push(`여러 파일에 함께 있는 주문 ${dup.toLocaleString("ko-KR")}건은 한 번만 셌습니다.`);
+  if (!rows.length) throw new OrderFileError("읽을 수 있는 주문이 없습니다. 날짜와 금액 열을 확인해 주세요.");
+  if (infos.some((a, n) => infos.slice(n + 1).some(b => (!a.columns.order_id || !b.columns.order_id) && a.firstDate <= b.lastDate && b.firstDate <= a.lastDate))) top.push("주문번호가 없어 여러 파일에 겹친 주문을 찾지 못했습니다. 같은 쇼핑몰 파일이면 매출이 두 배가 될 수 있습니다.");
+  const now = currentFiles(infos);
+  if (now.length < infos.length) top.push(`${infos.filter(i => !now.includes(i)).map(i => i.lastDate).sort().at(-1)}까지만 있는 파일은 지난 기록으로만 썼습니다. 다른 쇼핑몰 파일이면 같은 기간으로 다시 받아 주세요.`);
+  warnings.unshift(...top);
+  const last = [...new Set(now.map(i => i.lastDate))].sort(), first = [...new Set(now.map(i => i.firstDate))].sort();
   if (last.length > 1) warnings.push(`파일마다 마지막 주문일이 다릅니다(${last[0]} ~ ${last.at(-1)}). 늦게 끝난 파일만 있는 날은 줄어든 것처럼 보일 수 있습니다.`);
   if (first.length > 1 && first.at(-1) > addDays(last[0], -7)) warnings.push(`파일마다 첫 주문일이 다릅니다(${first[0]} ~ ${first.at(-1)}). 늘어난 것처럼 보일 수 있으니 모두 8일 이상으로 받아 주세요.`);
   return { rows, infos, warnings, lastCommon: last[0] };
@@ -374,10 +424,11 @@ export function build(days, target) {
   const sales = total(today), orders = new Set(today.map(r => r.order_id)).size;
   const weekAvg = week.length ? week.reduce((a, d) => a + total(get(d)), 0) / week.length : 0;
   const alerts = [];
-  const scan = (key, label, dropFirst) => {
-    const now = sumBy(today, key), avg = new Map();
-    for (const d of week) for (const [k, v] of sumBy(get(d), key)) avg.set(k, (avg.get(k) || 0) + v / n);
+  const scan = (key, label) => {
+    const now = sumBy(today, key), avg = new Map(), sold = new Map();
+    for (const d of week) for (const [k, v] of sumBy(get(d), key)) { avg.set(k, (avg.get(k) || 0) + v / n); sold.set(k, (sold.get(k) || 0) + 1); }
     for (const [k, a] of avg) {
+      if (key === "product" && sold.get(k) < Math.min(OFTEN, n)) continue; // 가끔 팔리는 상품은 하루 팔리고 안 팔리는 것이 평소 모습이다
       const t = now.get(k) || 0;
       const type = a && t < a * (1 - DROP) ? "drop" : a && t > a * SURGE ? "surge" : null;
       if (type) alerts.push({ type, kind: label, name: k, today: t, avg7: a, change: pct(t, a) });

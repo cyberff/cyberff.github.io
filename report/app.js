@@ -4,7 +4,7 @@ import { sampleCsv } from "./sample.js";
 const $ = id => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 const won = n => `${Math.round(n).toLocaleString("ko-KR")}원`;
-const short = n => (Math.abs(n) >= 1e8 ? `${+(n / 1e8).toFixed(1)}억` : Math.abs(n) >= 1e4 ? `${Math.round(n / 1e4).toLocaleString("ko-KR")}만` : `${Math.round(n)}`);
+const short = n => (Math.abs(n) >= 1e8 ? `${+(n / 1e8).toFixed(1)}억` : Math.abs(n) >= 1e5 ? `${Math.round(n / 1e4).toLocaleString("ko-KR")}만` : Math.abs(n) >= 1e4 ? `${+(n / 1e4).toFixed(1)}만` : `${Math.round(n)}`);
 const pctText = p => (p === null ? "비교할 값 없음" : `${p > 0 ? "+" : ""}${Math.round(p)}%`);
 const dayName = d => { const t = new Date(d + "T00:00:00"); return `${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일 ${"일월화수목금토"[t.getDay()]}요일`; };
 const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
@@ -94,6 +94,7 @@ function render(target) {
   const notes = [];
   if (s.date >= localToday()) notes.push("오늘 주문은 아직 다 들어오지 않았을 수 있습니다.");
   if (s.weekDays < 7) notes.push(`비교할 날이 ${s.weekDays}일뿐입니다. 8일 이상의 주문을 올리면 더 정확합니다.`);
+  if (data.warnings.length) notes.push(`이 파일에서 확인할 점이 ${data.warnings.length}개 있습니다. 맨 아래를 봐 주세요.`);
   $("r-note").textContent = notes.join(" "); $("r-note").hidden = !notes.length;
 
   const sel = $("day");
