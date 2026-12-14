@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쇼핑몰 매출 관리 엑셀 무료 양식: 주문만 붙여 넣으면 일별 매출 | HQL</title>
+<meta name="description" content="주문 목록을 붙여 넣으면 취소와 겹친 주문을 빼고 일별 매출, 주문 수, 객단가, 상품 순위를 계산하는 무료 엑셀 양식입니다. 매크로와 가입이 없고, 가상 주문을 넣어 정답과 맞는지 확인했습니다.">
+<link rel="canonical" href="https://cyberff.github.io/blog/shopping-mall-sales-excel-template/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="쇼핑몰 매출 관리 엑셀 무료 양식: 주문을 붙여 넣으면 일별 매출이 나옵니다">
+<meta property="og:description" content="취소와 겹친 주문을 빼고 일별 매출과 상품 순위를 계산합니다. 매크로와 가입이 없는 무료 양식입니다.">
+<meta property="og:url" content="https://cyberff.github.io/blog/shopping-mall-sales-excel-template/">
+<meta property="og:image" content="https://cyberff.github.io/blog/shopping-mall-sales-excel-template/month.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"쇼핑몰 매출 관리 엑셀 무료 양식: 주문을 붙여 넣으면 일별 매출이 나옵니다","image":"https://cyberff.github.io/blog/shopping-mall-sales-excel-template/month.png","datePublished":"2026-12-14","dateModified":"2026-12-14","inLanguage":"ko","author":{"@type":"Organization","name":"HQL 리서치팀","url":"https://cyberff.github.io/"},"publisher":{"@type":"Organization","name":"HQL","url":"https://cyberff.github.io/"},"mainEntityOfPage":"https://cyberff.github.io/blog/shopping-mall-sales-excel-template/"}</script>
+<style>
+:root{--paper:#EEF1EC;--sheet:#F8FAF6;--ink:#1C2620;--ink-soft:#4A5850;--rule:#C7CFC5;--ok:#2F6F4E;--ok-wash:#DCEBDF;--edge:#7C8A80}
+@media (prefers-color-scheme:dark){:root{--paper:#141A16;--sheet:#1B231E;--ink:#E4EAE3;--ink-soft:#A9B6AC;--rule:#33403A;--ok:#7CC69A;--ok-wash:#1F3A2B;--edge:#73837A}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:1.0625rem;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radius:4px}
+.bar{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar div{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:20px}
+.mark{font-weight:800;text-decoration:none}
+.bar nav{display:flex;gap:16px;margin-right:auto}
+.bar nav a{text-decoration:none;font-weight:500;white-space:nowrap}
+.bar nav a:hover{text-decoration:underline}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;padding:11px 20px;font-weight:700;text-decoration:none;white-space:nowrap;line-height:1.5}
+.btn:hover{background:var(--ok)}
+.page{max-width:1040px;margin:0 auto;padding:0 16px}
+main{max-width:720px;min-width:0}
+aside{display:none}
+@media (min-width:1060px){
+  .page{display:grid;grid-template-columns:minmax(0,720px) 232px;gap:72px}
+  aside{display:block}
+  aside div{position:sticky;top:96px;margin-top:200px;padding-top:16px;border-top:2px solid var(--ink)}
+  aside p{font-size:.95rem;line-height:1.6;margin:0 0 14px}
+}
+h1{font-size:clamp(1.75rem,4.6vw,2.5rem);line-height:1.25;letter-spacing:-.02em;margin:40px 0 12px;text-wrap:balance}
+h2{font-size:1.4rem;line-height:1.35;letter-spacing:-.01em;margin:52px 0 12px;text-wrap:balance}
+h3{font-size:1.08rem;line-height:1.45;margin:28px 0 4px}
+p{margin:0 0 16px}
+li{margin:6px 0}
+.meta,.fine{color:var(--ink-soft);font-size:.94rem}
+.sum{margin:28px 0;padding:20px 22px;background:var(--sheet);border:1px solid var(--rule);border-radius:12px}
+.sum h2{font-size:1.1rem;margin:0 0 8px}
+.sum ul{margin:0;padding-left:1.15em}
+.cta{margin:36px 0;padding:20px 22px;background:var(--ok-wash);border-radius:12px}
+.cta p{margin:0 0 14px}
+.scroll{overflow-x:auto;margin:16px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:.96rem;line-height:1.55}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--rule)}
+thead th{border-bottom:2px solid var(--ink);white-space:nowrap}
+tbody th{font-weight:700}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.letter{margin:16px 0;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.letter p{margin:0 0 10px;white-space:pre-wrap}
+.letter button{background:none;border:1.5px solid var(--edge);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px}
+.letter button:hover{border-color:var(--ink)}
+footer{max-width:1040px;margin:56px auto 32px;padding:16px 16px 0;font-size:.88rem;color:var(--ink-soft)}
+footer p{border-top:1px solid var(--rule);padding-top:16px}
+code{font-family:Consolas,"D2Coding","Malgun Gothic",monospace;font-size:.95em}
+.code{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:10px 14px}
+#copytext{font-family:Consolas,"D2Coding","Malgun Gothic",monospace;font-size:.95rem;word-break:break-all}
+.cta .note{margin:14px 0 0}
+.two{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.line{display:inline-block;border:1.5px solid var(--edge);border-radius:999px;padding:9.5px 19px;font-weight:700;text-decoration:none;white-space:nowrap;line-height:1.5}
+.line:hover{border-color:var(--ink)}
+figure{margin:24px 0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:8px;background:#fff}
+figcaption{color:var(--ink-soft);font-size:.94rem;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="bar"><div>
+  <a class="mark" href="/">HQL</a>
+  <nav aria-label="사이트"><a href="/blog/">블로그</a></nav>
+  <a class="btn" href="sales-template.xlsx" download data-goatcounter-click="s8-tpl-get-top">양식 받기</a>
+</div></header>
+
+<div class="page">
+<main>
+<article>
+<h1>쇼핑몰 매출 관리 엑셀 무료 양식: 주문을 붙여 넣으면 일별 매출이 나옵니다</h1>
+<p class="meta">HQL 리서치팀 · 마지막 확인 <time datetime="2026-12-14">2026년 12월 14일</time> · <a href="#method">시험 방법</a></p>
+<p>매출 장부를 손으로 적고 있다면 이 양식을 써 보세요. 쇼핑몰에서 받은 <strong>주문 목록을 붙여 넣으면</strong> 취소와 반품, 두 번 들어간 주문을 빼고 일별 매출을 계산합니다. 매크로가 없고, 가입하거나 메일 주소를 적지 않아도 받을 수 있습니다.</p>
+<p class="two"><a class="btn" href="sales-template.xlsx" download data-goatcounter-click="s8-tpl-get-intro">빈 양식 받기 (.xlsx)</a> <a class="line" href="sales-template-example.xlsx" download data-goatcounter-click="s8-tpl-example">예시가 든 파일 받기</a></p>
+
+<figure>
+<a href="month.png"><img src="month.png" width="1533" height="1521" alt="양식의 월매출 시트. 12월 1일부터 31일까지 날짜별 매출, 주문 수, 객단가, 전날과 비교, 이달 누적이 표로 있고 오른쪽에 확인할 줄 수와 판매채널별 매출, 아래에 일별 매출 막대그래프가 있다"></a>
+<figcaption>가상 주문 80줄을 넣은 ‘월매출’ 시트입니다. 노란 칸의 연도와 달만 바꾸면 다른 달이 나옵니다.</figcaption>
+</figure>
+
+<section class="sum" aria-labelledby="sum">
+<h2 id="sum">이 양식이 해 주는 것</h2>
+<ul>
+<li><strong>날마다</strong> 매출, 주문 수, 객단가와 전날보다 얼마나 변했는지</li>
+<li><strong>달마다</strong> 합계, 판매채널별 매출, 많이 팔린 상품 30개</li>
+<li><strong>줄마다</strong> 매출에 넣었는지, 뺐다면 왜 뺐는지</li>
+</ul>
+</section>
+
+<h2>쓰는 방법</h2>
+<ol>
+<li>쇼핑몰에서 주문 목록을 <strong>엑셀(.xlsx)</strong>로 내려받습니다.</li>
+<li>양식의 ‘주문’ 시트를 열고, 아래 표에 맞는 열을 하나씩 복사해 <strong>2행에 ‘값만’</strong> 붙여 넣습니다. 다른 곳의 서식이 따라오지 않게 하려는 것입니다.</li>
+<li>‘설정’ 시트에서 매출에서 뺄 주문상태를 내 파일에 적힌 말과 똑같이 맞춥니다.</li>
+<li>‘월매출’ 시트의 노란 칸에 연도와 달을 적습니다.</li>
+<li>오른쪽의 <strong>‘숫자를 믿기 전에 확인’</strong>에 색이 칠해졌는지 봅니다. 칠해진 것이 없으면 다 읽은 것입니다.</li>
+</ol>
+<div class="scroll"><table>
+<thead><tr><th scope="col">양식의 열</th><th scope="col">넣는 값</th><th scope="col">없으면</th></tr></thead>
+<tbody>
+<tr><th scope="row">결제일</th><td>주문일만 있으면 주문일</td><td>계산하지 못함</td></tr>
+<tr><th scope="row">금액</th><td>상품 줄마다의 금액</td><td>계산하지 못함</td></tr>
+<tr><th scope="row">주문상태</th><td>취소완료, 배송중 같은 말</td><td>취소를 빼지 못함</td></tr>
+<tr><th scope="row">상품주문번호</th><td>상품 줄마다 다른 번호</td><td>겹친 주문을 찾지 못함</td></tr>
+<tr><th scope="row">주문번호</th><td>주문 한 건의 번호</td><td>한 줄을 한 건으로 셈</td></tr>
+<tr><th scope="row">상품명, 수량</th><td>그대로</td><td>상품 순위가 비거나 틀림</td></tr>
+<tr><th scope="row">판매채널</th><td>스마트스토어, 쿠팡처럼 직접 적음</td><td>‘그 밖이나 빈칸’으로 묶임</td></tr>
+</tbody></table></div>
+<p>금액 열은 꼭 확인하세요. <strong>주문 전체 금액</strong>이 상품 줄마다 되풀이된 열을 넣으면 매출이 부풀려집니다. 고객 이름과 전화번호, 주소는 쓰지 않으니 붙여 넣지 마세요.</p>
+
+<div class="cta">
+<p>열을 하나씩 옮기기 번거로우면 주문 파일을 그대로 올려 보세요. 열을 스스로 찾아 어제 매출을 한 장으로 보여 줍니다. 무료이고 가입이 없으며, 파일은 내 브라우저 밖으로 나가지 않습니다.</p>
+<a class="btn" href="/report/?ref=seo-tpl-mid" data-goatcounter-click="s8-tpl-report-mid">파일 그대로 올려 보기</a>
+</div>
+
+<h2>매출에서 무엇을 빼나요</h2>
+<h3>취소와 반품</h3>
+<p>주문상태가 ‘설정’ 시트의 말과 똑같으면 뺍니다. 처음에는 취소완료, 반품완료, 환불완료 같은 말이 들어 있습니다. <strong>‘취소요청’처럼 아직 끝나지 않은 주문은 빼지 않고</strong> 몇 줄인지 알려 줍니다. 뺄지는 하나로 정해 두고 매번 똑같이 하세요.</p>
+<h3>두 번 들어간 주문</h3>
+<p>기간이 겹친 파일을 이어 붙이면 같은 주문이 두 줄이 됩니다. 상품주문번호, 주문번호, 상품명이 모두 같은 줄은 한 번만 셉니다. 그중 한 줄이라도 취소나 반품이면 모두 뺍니다. 먼저 받은 파일에서는 반품된 주문이 아직 ‘배송중’일 수 있기 때문입니다.</p>
+<h3>뺀 이유는 ‘결과’ 열에</h3>
+<p>‘주문’ 시트의 I열에 줄마다 <strong>매출, 취소·반품, 겹침, 날짜 확인, 금액 확인</strong> 중 하나가 나옵니다. 숫자가 이상하면 이 열에 필터를 걸어 보세요. 어느 주문이 빠졌는지 바로 보입니다.</p>
+
+<h2>정말 맞게 계산하는지 시험했습니다</h2>
+<p>같은 주문 9줄을 손으로 더하면 방법에 따라 12월 1일 매출이 0원부터 79,000원까지 달라졌습니다. 취소와 겹친 주문을 바르게 뺀 값은 <strong>29,000원</strong>이고, 이 양식에 넣었을 때도 29,000원이 나왔습니다. 왜 달라지는지는 <a href="/blog/smartstore-order-excel-mismatch/">주문 엑셀 매출이 안 맞을 때 확인할 곳 7가지</a>에 정리했습니다.</p>
+<p>60줄에서 2,900줄까지 크기가 다른 가상 주문 파일 6개도 넣어 보았습니다. 취소, 반품, 겹친 주문, 글자로 적힌 날짜와 ‘12,000원’ 같은 금액을 섞었습니다. 일별 매출과 주문 수, 상품 순위가 미리 정해 둔 정답과 모두 같았습니다.</p>
+
+<h2>이럴 때는 맞지 않습니다</h2>
+<ul>
+<li><strong>수량의 일부만 취소한 주문</strong>: 한 줄에서 3개 중 1개만 취소됐다면 그 줄이 모두 빠질 수 있습니다.</li>
+<li><strong>상품명을 바꾼 뒤 다시 받은 파일</strong>: 상품명이 다르면 겹친 줄로 보지 않아 두 번 셉니다.</li>
+<li><strong>CSV를 두 번 눌러 연 파일</strong>: 긴 상품주문번호의 끝자리가 0으로 바뀔 수 있습니다. 이때는 겹친 주문을 찾지 않고 ‘겹쳤는지 알 수 없는 줄’로 알려 줍니다.</li>
+<li><strong>3,000줄이 넘는 주문</strong>: 넘친 줄은 세지 않고 몇 줄인지 알려 줍니다. 달마다 파일을 나눠 쓰세요.</li>
+<li><strong>남는 돈</strong>: 수수료, 원가, 배송비, 광고비는 다루지 않습니다. 이 양식의 매출은 통장에 들어온 돈과 다릅니다.</li>
+</ul>
+
+<h2>자주 묻는 질문</h2>
+<h3>받아서 열었더니 ‘제한된 보기’라고 나와요.</h3>
+<p>인터넷에서 받은 파일을 열면 엑셀이 먼저 보여 주는 <a href="https://support.microsoft.com/ko-kr/office/what-is-protected-view-d6f09ac7-e6b9-4495-8e43-2bbcdbcb6653">읽기 전용 화면</a>입니다. 위쪽의 ‘편집 사용’을 누르면 붙여 넣을 수 있습니다. 이 양식에는 매크로가 없습니다.</p>
+<h3>다음 달에는 어떻게 하나요?</h3>
+<p>‘주문’ 시트의 A2부터 H열 끝까지 골라 <strong>Delete 키</strong>로 내용만 지우고 새로 붙여 넣으세요. 행을 삭제하면 숨은 수식까지 지워집니다. 걱정되면 빈 양식을 달마다 복사해 쓰세요.</p>
+<h3>여러 쇼핑몰을 한 번에 볼 수 있나요?</h3>
+<p>네. 쇼핑몰마다 받은 주문을 아래로 이어 붙이고, 판매채널 열에 쇼핑몰 이름을 적으세요. 이름은 ‘설정’ 시트에 적은 것과 같아야 합니다.</p>
+<h3>구글 시트에서도 되나요?</h3>
+<p>시험하지 않아 장담하지 못합니다. 윈도우용 엑셀에서만 확인했습니다.</p>
+<h3>고쳐 써도 되나요?</h3>
+<p>네. 자유롭게 고치고 직원과 나눠 쓰셔도 됩니다. 회색 숨은 열(J~S)은 계산에 쓰이니 지우지 마세요.</p>
+
+<section id="method" aria-labelledby="h-method">
+<h2 id="h-method">시험 방법과 한계</h2>
+<ul>
+<li><strong>시험한 것</strong>: 윈도우용 엑셀(버전 16)에서 2026년 12월 14일에 시험했습니다. 정답을 미리 정한 가상 주문 파일 11개를 넣어 결과를 비교했습니다. 여기에는 짧은 번호, 숫자로 저장된 번호, 읽을 수 없는 날짜와 금액이 든 파일도 있습니다.</li>
+<li><strong>확인하지 못한 것</strong>: 실제 쇼핑몰 주문 파일로는 시험하지 못했습니다. 처음 쓸 때는 하루를 골라 쇼핑몰 화면의 매출과 같은지 꼭 비교해 주세요. 맥용 엑셀, 구글 시트, 한셀도 시험하지 않았습니다.</li>
+</ul>
+<p><strong>이해관계</strong>: 이 양식과 글에서 소개한 매출 리포트는 HQL이 만들었고 둘 다 무료입니다. 매출 리포트는 시험 운영 중입니다. 세금 신고용 자료가 아닙니다.</p>
+<p><strong>수정 이력</strong>: 2026년 12월 14일 처음 공개.</p>
+</section>
+
+<div class="cta">
+<p><strong>먼저 예시 파일로 구경해 보세요.</strong> 가상 주문이 들어 있어 어디에 무엇이 나오는지 바로 볼 수 있습니다.</p>
+<p class="two"><a class="btn" href="sales-template.xlsx" download data-goatcounter-click="s8-tpl-get-end">빈 양식 받기</a> <a class="line" href="/report/?ref=seo-tpl-end" data-goatcounter-click="s8-tpl-report-end">엑셀 없이 매출 보기</a></p>
+</div>
+</article>
+</main>
+<aside aria-label="무료 매출 리포트"><div>
+<p>주문 파일을 그대로 올리면 취소와 반품을 빼고 어제 매출을 한 장으로 보여 줍니다. 가입 없이 무료입니다.</p>
+<a class="btn" href="/report/?ref=seo-tpl-side" data-goatcounter-click="s8-tpl-report-side">내 파일로 해 보기</a>
+</div></aside>
+</div>
+
+<footer><p>HQL은 AI가 조사와 초안을 맡고 사람이 공개를 결정합니다. 문의 corphql26@gmail.com · <a href="/privacy.html">개인정보 처리방침</a> · 쿠키 없이 방문 수와 단추 클릭 수만 셉니다. 스마트스토어, 쿠팡, Excel은 각 회사의 상표이며 HQL과 관계가 없습니다.</p></footer>
+<script data-goatcounter="https://hql.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
