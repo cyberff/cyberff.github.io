@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스마트스토어 주문 엑셀 매출이 안 맞을 때: 확인할 곳 7가지 | HQL</title>
+<meta name="description" content="주문 엑셀의 합계가 쇼핑몰 매출과 다를 때 확인할 순서입니다. 취소와 반품, 겹친 주문, 0원이 나오는 날짜 수식을 가상 주문 9줄로 시험했고 복사해 쓰는 수식과 연습 파일이 있습니다.">
+<link rel="canonical" href="https://cyberff.github.io/blog/smartstore-order-excel-mismatch/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="스마트스토어 주문 엑셀 매출이 안 맞을 때: 확인할 곳 7가지">
+<meta property="og:description" content="취소, 겹친 주문, 날짜 수식까지. 엑셀에서 직접 시험한 결과와 복사해 쓰는 수식.">
+<meta property="og:url" content="https://cyberff.github.io/blog/smartstore-order-excel-mismatch/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"스마트스토어 주문 엑셀 매출이 안 맞을 때: 확인할 곳 7가지","datePublished":"2026-12-14","dateModified":"2026-12-14","inLanguage":"ko","author":{"@type":"Organization","name":"HQL 리서치팀","url":"https://cyberff.github.io/"},"publisher":{"@type":"Organization","name":"HQL","url":"https://cyberff.github.io/"},"mainEntityOfPage":"https://cyberff.github.io/blog/smartstore-order-excel-mismatch/"}</script>
+<style>
+:root{--paper:#EEF1EC;--sheet:#F8FAF6;--ink:#1C2620;--ink-soft:#4A5850;--rule:#C7CFC5;--ok:#2F6F4E;--ok-wash:#DCEBDF;--edge:#7C8A80}
+@media (prefers-color-scheme:dark){:root{--paper:#141A16;--sheet:#1B231E;--ink:#E4EAE3;--ink-soft:#A9B6AC;--rule:#33403A;--ok:#7CC69A;--ok-wash:#1F3A2B;--edge:#73837A}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:1.0625rem;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radius:4px}
+.bar{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar div{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:20px}
+.mark{font-weight:800;text-decoration:none}
+.bar nav{display:flex;gap:16px;margin-right:auto}
+.bar nav a{text-decoration:none;font-weight:500;white-space:nowrap}
+.bar nav a:hover{text-decoration:underline}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;padding:11px 20px;font-weight:700;text-decoration:none;white-space:nowrap;line-height:1.5}
+.btn:hover{background:var(--ok)}
+.page{max-width:1040px;margin:0 auto;padding:0 16px}
+main{max-width:720px;min-width:0}
+aside{display:none}
+@media (min-width:1060px){
+  .page{display:grid;grid-template-columns:minmax(0,720px) 232px;gap:72px}
+  aside{display:block}
+  aside div{position:sticky;top:96px;margin-top:200px;padding-top:16px;border-top:2px solid var(--ink)}
+  aside p{font-size:.95rem;line-height:1.6;margin:0 0 14px}
+}
+h1{font-size:clamp(1.75rem,4.6vw,2.5rem);line-height:1.25;letter-spacing:-.02em;margin:40px 0 12px;text-wrap:balance}
+h2{font-size:1.4rem;line-height:1.35;letter-spacing:-.01em;margin:52px 0 12px;text-wrap:balance}
+h3{font-size:1.08rem;line-height:1.45;margin:28px 0 4px}
+p{margin:0 0 16px}
+li{margin:6px 0}
+.meta,.fine{color:var(--ink-soft);font-size:.94rem}
+.sum{margin:28px 0;padding:20px 22px;background:var(--sheet);border:1px solid var(--rule);border-radius:12px}
+.sum h2{font-size:1.1rem;margin:0 0 8px}
+.sum ul{margin:0;padding-left:1.15em}
+.cta{margin:36px 0;padding:20px 22px;background:var(--ok-wash);border-radius:12px}
+.cta p{margin:0 0 14px}
+.scroll{overflow-x:auto;margin:16px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:.96rem;line-height:1.55}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--rule)}
+thead th{border-bottom:2px solid var(--ink);white-space:nowrap}
+tbody th{font-weight:700}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.letter{margin:16px 0;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.letter p{margin:0 0 10px;white-space:pre-wrap}
+.letter button{background:none;border:1.5px solid var(--edge);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px}
+.letter button:hover{border-color:var(--ink)}
+footer{max-width:1040px;margin:56px auto 32px;padding:16px 16px 0;font-size:.88rem;color:var(--ink-soft)}
+footer p{border-top:1px solid var(--rule);padding-top:16px}
+code{font-family:Consolas,"D2Coding","Malgun Gothic",monospace;font-size:.95em}
+.code{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:10px 14px}
+#copytext{font-family:Consolas,"D2Coding","Malgun Gothic",monospace;font-size:.95rem;word-break:break-all}
+.cta .note{margin:14px 0 0}
+</style>
+</head>
+<body>
+<header class="bar"><div>
+  <a class="mark" href="/">HQL</a>
+  <nav aria-label="사이트"><a href="/blog/">블로그</a></nav>
+  <a class="btn" href="/report/?ref=seo-excel-top" data-goatcounter-click="s8-seo-1-top">무료 매출 리포트</a>
+</div></header>
+
+<div class="page">
+<main>
+<article>
+<h1>스마트스토어 주문 엑셀 매출이 안 맞을 때: 확인할 곳 7가지</h1>
+<p class="meta">HQL 리서치팀 · 마지막 확인 <time datetime="2026-12-14">2026년 12월 14일</time> · <a href="#method">시험 방법</a></p>
+<p>주문 파일을 내려받아 금액 열을 더했는데 쇼핑몰 화면의 매출과 다릅니다. 대부분은 엑셀이 틀린 것이 아니라 <strong>더하면 안 되는 줄이 섞였거나, 더해야 할 줄이 빠진 것</strong>입니다. 가상 주문 9줄을 엑셀에서 직접 돌려 보고 확인할 순서를 정리했습니다.</p>
+
+<section class="sum" aria-labelledby="sum">
+<h2 id="sum">핵심만 먼저</h2>
+<ul>
+<li>취소되거나 반품된 주문이 파일에 그대로 남아 있을 수 있습니다. 주문 상태를 보고 직접 빼세요.</li>
+<li>기간이 겹친 파일을 이어 붙이면 같은 주문이 두 번 더해집니다.</li>
+<li>결제일에 시각이 있으면 날짜만 맞춘 수식은 <strong>0원</strong>이 됩니다.</li>
+<li>엑셀의 ‘중복 값’ 표시는 16자리 상품주문번호에서 틀립니다. <strong>‘중복된 항목 제거’는 맞게 찾습니다.</strong></li>
+</ul>
+</section>
+
+<h2>같은 파일인데 매출이 네 가지로 나옵니다</h2>
+<p>12월 1일의 맞는 매출은 <strong>29,000원</strong>입니다. 어떻게 더하느냐에 따라 이렇게 달라졌습니다.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">더한 방법</th><th scope="col">12월 1일 매출</th></tr></thead>
+<tbody>
+<tr><th scope="row">결제일이 12월 1일과 같은 줄만 더함</th><td class="num">0원</td></tr>
+<tr><th scope="row">12월 1일 하루의 줄을 모두 더함</th><td class="num">79,000원</td></tr>
+<tr><th scope="row">거기서 취소완료와 반품완료를 뺌</th><td class="num">46,000원</td></tr>
+<tr><th scope="row">겹친 주문까지 한 번만 셈</th><td class="num"><strong>29,000원</strong></td></tr>
+</tbody></table></div>
+<p>취소와 반품을 빼도 17,000원이 더 많습니다. 파일을 두 번 받아 이어 붙였기 때문입니다. 먼저 받은 파일에서는 반품된 주문이 아직 ‘배송중’이라서, 반품을 빼는 조건에 걸리지 않았습니다.</p>
+<p><a href="practice.xlsx" download>연습용 엑셀 파일 받기</a>(가상 주문 9줄). 아래 순서를 그대로 따라 해 볼 수 있습니다.</p>
+
+<div class="cta">
+<p>수식 없이 바로 보고 싶으시면 주문 파일을 올려 보세요. 취소와 반품을 빼고 어제 매출을 한 장으로 보여 줍니다. 무료이고 가입이 없으며, 파일은 내 브라우저 밖으로 나가지 않습니다.</p>
+<a class="btn" href="/report/?ref=seo-excel-intro" data-goatcounter-click="s8-seo-2-intro">내 주문 파일로 해 보기</a>
+</div>
+
+<h2>1. 취소와 반품이 들어 있는지</h2>
+<p>주문 상태 열에 필터를 걸어 어떤 값이 있는지부터 봅니다. ‘취소완료’와 ‘반품완료’는 뺍니다. ‘취소요청’처럼 아직 끝나지 않은 주문을 뺄지는 하나로 정해 두고 매번 똑같이 하세요. 기준이 바뀌면 지난주와 견줄 수 없습니다.</p>
+<p>필터로 줄을 숨긴 뒤 <code>SUM</code>을 쓰면 안 됩니다. 숨긴 줄도 함께 더합니다. 연습용 파일 전체에서 취소와 반품을 숨겼을 때 <code>SUM</code>은 115,000원 그대로였고, 보이는 줄만 더하는 <code>SUBTOTAL</code>은 82,000원이었습니다.</p>
+<p class="code"><code>=SUBTOTAL(109,G2:G10)</code></p>
+
+<h2>2. 같은 주문이 두 번 들어 있는지</h2>
+<p>어제 1일부터 받고 오늘 또 1일부터 받으면 겹친 날의 주문이 두 줄이 됩니다. 이렇게 정리합니다.</p>
+<ol>
+<li><strong>나중에 받은 파일을 위에</strong>, 먼저 받은 파일을 아래에 붙입니다.</li>
+<li>표를 선택하고 <strong>데이터 → 중복된 항목 제거</strong>를 누릅니다.</li>
+<li><strong>상품주문번호만</strong> 체크하고 확인을 누릅니다.</li>
+</ol>
+<p>순서가 중요합니다. 엑셀은 위에 있는 줄을 남깁니다. 옛 파일을 위에 두면 반품된 주문이 ‘배송중’인 채로 남습니다. 연습용 파일로 해 보니 29,000원이 아니라 38,000원이 나왔습니다.</p>
+<h3>‘중복 값’ 색칠로 찾지 마세요</h3>
+<p>상품주문번호가 16자리이면 <strong>조건부 서식의 ‘중복 값’</strong>과 <code>COUNTIF</code>가 틀립니다. 숫자로 보고 앞 15자리까지만 비교하기 때문입니다. 연습용 파일에서 겹친 주문은 2건뿐인데 9줄이 모두 중복으로 색칠됐습니다. 이 표시만 보고 지우면 멀쩡한 주문이 사라집니다.</p>
+<p>몇 번 나왔는지 수식으로 세려면 번호 뒤에 별표를 붙여 글자로 비교하게 합니다. 번호가 글자로 저장돼 있어야 합니다.</p>
+<p class="code"><code>=COUNTIF(A:A,A2&amp;"*")</code></p>
+
+<h2>3. 날짜에 시각이 붙어 있는지</h2>
+<p>결제일 칸에는 ‘2026-12-01 09:12’처럼 시각이 함께 있을 수 있습니다. 엑셀에서 이 값은 ‘2026-12-01’과 다릅니다. 그래서 날짜가 같은지 묻지 말고 <strong>그날 0시부터 다음 날 0시 전까지</strong>로 물어야 합니다. 취소와 반품까지 한 번에 빼는 수식입니다.</p>
+<div class="letter">
+<p id="copytext">=SUMIFS(G:G,C:C,"&gt;="&amp;DATE(2026,12,1),C:C,"&lt;"&amp;DATE(2026,12,1)+1,D:D,"&lt;&gt;취소완료",D:D,"&lt;&gt;반품완료")</p>
+<button type="button" id="copy" data-goatcounter-click="s8-seo-copy">수식 복사</button> <span class="fine" id="copied" role="status"></span>
+</div>
+<p>G는 금액, C는 결제일, D는 주문 상태 열입니다. 내 파일에 맞게 글자를 바꾸고, 날짜 두 곳을 함께 바꾸세요. 겹친 주문은 이 수식으로 빠지지 않으니 2번을 먼저 하셔야 합니다.</p>
+
+<h2>4. 숫자와 날짜가 글자로 저장됐는지</h2>
+<p>금액이 글자로 저장돼 있으면 <code>SUM</code>은 오류를 내지 않고 <strong>0원</strong>으로 셉니다. 일부 줄만 글자이면 그 줄만 조용히 빠집니다. 칸 왼쪽 위의 초록 세모나, 왼쪽에 붙어 있는 숫자가 흔한 신호입니다.</p>
+<p>열 하나를 선택하고 표시 형식을 ‘일반’으로 바꾼 뒤 <strong>데이터 → 텍스트 나누기 → 마침</strong>을 누르면 숫자로 돌아옵니다. 글자로 된 날짜도 같은 방법으로 풀렸습니다. <strong>상품주문번호 열에는 하지 마세요.</strong> 다음 항목의 문제가 생깁니다.</p>
+
+<h2>5. 주문번호 끝자리가 0으로 바뀌었는지</h2>
+<p>엑셀은 숫자를 <a href="https://support.microsoft.com/ko-kr/office/keep-leading-zeros-and-large-numbers-1bf7b935-36e1-4985-842f-5dfa51f85fe7">15자리까지만</a> 정확히 저장합니다. CSV 파일을 두 번 눌러 열면 16자리 번호가 이렇게 바뀝니다.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">원래 번호</th><th scope="col">화면에 보이는 값</th><th scope="col">실제로 저장된 값</th></tr></thead>
+<tbody><tr><td class="num">2026120110000011</td><td class="num">2.03E+15</td><td class="num">2026120110000010</td></tr></tbody></table></div>
+<p>이미 바뀐 번호는 표시 형식을 고쳐도 돌아오지 않습니다. 쇼핑몰에서 엑셀(.xlsx)로 다시 받으세요. CSV만 된다면 <strong>데이터 → 텍스트/CSV에서</strong>로 불러오고 번호 열을 ‘텍스트’로 바꿉니다.</p>
+
+<h2>6. 다른 금액을 더하고 있지 않은지</h2>
+<p>주문 파일에는 상품 가격, 할인 전 금액, 할인 뒤 금액, 배송비처럼 이름이 비슷한 금액 열이 여럿 있을 수 있습니다. 첫 주문 한 건을 골라 쇼핑몰 화면의 금액과 같은 열을 찾고, 앞으로 그 열만 쓰세요.</p>
+<p>상품을 두 개 산 주문은 줄도 두 개입니다. 주문 전체 금액이나 배송비가 줄마다 반복돼 있으면 두 번 더해집니다. 주문 건수도 줄 수가 아니라 <strong>서로 다른 주문번호의 수</strong>로 셉니다. 맨 아래에 합계 줄이 있으면 함께 더하지 않았는지도 보세요.</p>
+
+<h2>7. 견주는 화면의 날짜 기준이 같은지</h2>
+<p>주문 파일을 결제일로 더했다면 결제일 기준의 매출 화면과 견줘야 합니다. 정산 내역은 보통 구매확정 뒤의 날짜로 잡히고 수수료도 빠져 있어, 같은 날을 골라도 맞지 않는 것이 정상입니다. 통장에 들어온 돈과 어제 매출은 다른 숫자로 따로 보세요.</p>
+
+<div class="cta">
+<p>매일 이 순서를 되풀이하기 번거로우면 <strong>파일을 이어 붙이지 말고 여러 개를 한꺼번에</strong> 올려 보세요. 파일끼리 겹친 주문은 한 번만 셉니다. 위의 연습용 주문을 원래대로 두 파일로 나눠 넣었을 때 12월 1일 매출이 29,000원으로 나왔습니다.</p>
+<a class="btn" href="/report/?ref=seo-excel-mid" data-goatcounter-click="s8-seo-3-mid">매출 리포트 만들기</a>
+<p class="fine note">이미 이어 붙인 한 파일 안의 중복은 아직 걸러 내지 못합니다. 2번 방법으로 먼저 정리해 주세요.</p>
+</div>
+
+<h2>자주 묻는 질문</h2>
+<h3>받은 파일에 비밀번호가 걸려 있어요.</h3>
+<p>내려받을 때 정한 비밀번호로 연 다음, <strong>파일 → 정보 → 통합 문서 보호 → 암호 설정</strong>에서 칸을 비우고 저장하면 풀립니다. 고객 정보가 들어 있으니 비밀번호를 푼 파일은 다 쓴 뒤 지우세요.</p>
+<h3>쿠팡이나 카페24 파일도 같은 방법으로 되나요?</h3>
+<p>확인하는 순서는 같습니다. 열 이름과 상태 이름은 쇼핑몰마다 다르니 수식의 열과 ‘취소완료’, ‘반품완료’를 내 파일에 적힌 값으로 바꾸세요.</p>
+<h3>매달 파일을 새로 받아야 하나요?</h3>
+<p>나중에 취소되거나 반품되는 주문이 있으니 지난 기간도 다시 받는 편이 정확합니다. 새로 받은 파일로 통째로 바꾸면 이어 붙일 일이 없어 중복도 생기지 않습니다.</p>
+
+<section id="method" aria-labelledby="h-method">
+<h2 id="h-method">시험 방법과 한계</h2>
+<ul>
+<li><strong>시험한 것</strong>: 직접 만든 가상 주문 9줄을 윈도우용 엑셀(버전 16)에서 2026년 12월 14일에 돌렸습니다. 글에 나온 금액은 모두 그 결과입니다. 주문번호 변환은 같은 번호로 만든 작은 CSV 파일로 확인했습니다.</li>
+<li><strong>참고한 공식 안내</strong>: <a href="https://support.microsoft.com/ko-kr/office/keep-leading-zeros-and-large-numbers-1bf7b935-36e1-4985-842f-5dfa51f85fe7">마이크로소프트의 긴 숫자 안내</a>.</li>
+<li><strong>확인하지 못한 것</strong>: 실제 스마트스토어 주문 파일로는 시험하지 못했고, 네이버 도움말도 직접 열어 확인하지 못했습니다. 열 이름과 상태 이름은 내 파일을 기준으로 보세요. 구글 시트와 맥용 엑셀은 시험하지 않았습니다.</li>
+</ul>
+<p><strong>이해관계</strong>: 글에서 소개한 매출 리포트는 HQL이 만든 무료 도구이고 시험 운영 중입니다. 이 글은 세금 신고용 매출을 다루지 않습니다.</p>
+<p><strong>수정 이력</strong>: 2026년 12월 14일 처음 공개.</p>
+</section>
+
+<div class="cta">
+<p><strong>수식을 고치기 전에</strong> 같은 파일로 한 번 맞춰 보세요. 파일은 이 브라우저 안에서만 읽습니다.</p>
+<a class="btn" href="/report/?ref=seo-excel-end" data-goatcounter-click="s8-seo-4-end">무료로 매출 보기</a>
+</div>
+</article>
+</main>
+<aside aria-label="무료 매출 리포트"><div>
+<p>주문 파일을 올리면 취소와 반품을 빼고 어제 매출을 한 장으로 보여 줍니다. 가입 없이 무료입니다.</p>
+<a class="btn" href="/report/?ref=seo-excel-side" data-goatcounter-click="s8-seo-5-side">내 파일로 해 보기</a>
+</div></aside>
+</div>
+
+<footer><p>HQL은 AI가 조사와 초안을 맡고 사람이 공개를 결정합니다. 문의 corphql26@gmail.com · <a href="/privacy.html">개인정보 처리방침</a> · 쿠키 없이 방문 수와 단추 클릭 수만 셉니다. 스마트스토어, 쿠팡, 카페24, Excel은 각 회사의 상표이며 HQL과 관계가 없습니다.</p></footer>
+<script>
+document.getElementById('copy').addEventListener('click',function(){
+  var s=document.getElementById('copied'),p=document.getElementById('copytext');
+  function ok(){s.textContent='복사했습니다. 열과 날짜를 내 파일에 맞게 바꾸세요.'}
+  function old(){
+    var r=document.createRange(),g=getSelection(),done=false;
+    r.selectNodeContents(p);g.removeAllRanges();g.addRange(r);
+    try{done=document.execCommand('copy')}catch(e){}
+    if(done){g.removeAllRanges();ok()}
+    else s.textContent='수식을 선택해 두었습니다. Ctrl+C를 누르거나 길게 눌러 복사해 주세요.';
+  }
+  if(navigator.clipboard)navigator.clipboard.writeText(p.textContent).then(ok,old);else old();
+});
+</script>
+<script data-goatcounter="https://hql.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
