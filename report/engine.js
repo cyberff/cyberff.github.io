@@ -26,6 +26,11 @@ const EN_CANCEL = /cancel|refund|return/; // Cancelled, Refunded, CANCEL_REQUEST
 const EN_KEEP = /^(not?|non|un)-?(cancel|refund|return)|^(?!.*(cancell?ed|refunded|returned)).*(reject|withdraw|denied|declined)/; // "cancelled (refund rejected)"는 취소다
 const PARTIAL = /부분|일부|partial/; // 얼마를 돌려줬는지 알 수 없다
 const SHORT_ID = /^\d(\.\d+)?e\+\d+$/i; // 엑셀이 줄여 버린 주문번호
+const LONG_ID = /^[0-9]{16,}$/; // 엑셀은 숫자를 15자리까지만 지킨다. 그 뒤는 0이 된다
+const LINE_ID = ["상품주문번호", "품목별주문번호", "상품별주문번호", "orderitemid"]; // 상품 줄마다 다른 번호
+const SHORT_LINE = 8; // 이보다 짧은 줄 번호(1, 2, 3)는 주문마다 되풀이될 수 있어 줄을 빼는 근거로 쓰지 않는다
+const EMPTY_ID = /^[-–—_.·*/0\s]*$/; // "-"나 0만 적힌 칸은 번호가 없는 것이다
+const OPTION = ["옵션", "option", "sku", "상품코드", "상품번호", "품목코드", "바코드"]; // 이 값이 다르면 다른 상품이다
 const KEEP_EXACT = new Set([
   ...CANCEL.flatMap(c => ["없음", "아님", "안함", "불가"].map(s => c + s)), ...CANCEL.map(c => "미" + c)]);
 const YES = new Set(["y", "yes", "true", "1", "1.0", "예", "o"]);
@@ -291,6 +296,61 @@ export function isCancelled(r, state, flag) {
 }
 
 // ---------- 주문 읽기 ----------
+const idText = v => { const s = text(v).trim(); return EMPTY_ID.test(s) ? "" : s; };
+
+/** 믿을 수 없는 번호인지 보는 함수. pairs는 [번호, 줄 내용], odd는 그 번호가 몇 번 이상하게 되풀이됐는지 센다.
+ *  엑셀은 16자리부터 끝자리를 0으로 바꾼다. 원래 0으로 끝나는 번호는 열에 하나쯤이다.
+ *  0으로 끝나는 번호가 너무 많거나, 되풀이된 번호가 0으로 끝나는 쪽에 몰려 있으면 0으로 끝나는 번호만 믿지 않는다. */
+function badId(pairs, odd) {
+  const by = new Map();
+  for (const [v, line] of pairs) if (LONG_ID.test(v)) by.has(v) ? by.get(v).push(line) : by.set(v, [line]);
+  let zero = 0, again = 0, rest = 0, mostAgain = 0, mostRest = 0;
+  for (const [v, lines] of by) {
+    const n = odd(lines);
+    if (v.endsWith("0")) { zero++; if (n) { again++; mostAgain = Math.max(mostAgain, n); } }
+    else if (n) { rest++; mostRest = Math.max(mostRest, n); }
+  }
+  const cut = (by.size >= 5 && zero * 5 > by.size * 2) || (again > 0 && (again * 3 > rest || mostAgain > mostRest));
+  return v => SHORT_ID.test(v) || (cut && v.endsWith("0") && LONG_ID.test(v));
+}
+
+/** 한 주문에 똑같은 줄이 있거나 날짜가 여럿이면 그 줄 수 */
+function oddOrder(lines) {
+  const n = new Map(), dates = new Set();
+  let most = 0;
+  for (const { date, line } of lines) { dates.add(date); n.set(line, (n.get(line) || 0) + 1); most = Math.max(most, n.get(line)); }
+  return most > 1 || dates.size > 1 ? most : 0;
+}
+
+/** 취소된 줄 c가 남은 줄 v의 일부만 취소한 것인지. 취소하면서 금액을 0으로 바꾸는 곳이 있다 */
+function partCancel(c, v) {
+  if (c.qty !== null && v.qty !== null) return c.qty > 0 && c.qty < v.qty;
+  return c.amount !== null && v.amount !== null && c.amount > 0 && c.amount < v.amount;
+}
+
+/** 두 번 받은 파일을 이어 붙이면 같은 줄이 두 번 들어 있다. 줄의 순서에 따라 결과가 달라지지 않는다.
+ *  줄마다 다른 번호가 같으면 한 번만 세고, 한 줄이라도 취소면 뺀다. 번호만 같고 내용이 다르면 남기고 센다.
+ *  주문번호만 있으면 옵션만 다른 상품일 수 있어 빼지 않고 줄 수만 센다. */
+function dropRepeated(rows, keys, gone, info) {
+  const seen = new Map(), left = new Map(), extra = new Map();
+  const kept = rows.filter((r, i) => {
+    const { key, id, byLine, qty, amount } = keys[i];
+    if (!key) return true;
+    if (!seen.has(key)) seen.set(key, new Set());
+    const before = seen.get(key), ends = gone.get(key) || [], value = JSON.stringify([qty, amount]), again = before.has(value);
+    if (byLine) {
+      if (again || ends.some(c => !partCancel(c, { qty, amount }))) { info.repeated++; return false; }
+      left.set(id, (left.get(id) || 0) + 1);
+    } else if (again || ends.length) extra.set(r.order_id, (extra.get(r.order_id) || 0) + 1);
+    before.add(value);
+    return true;
+  });
+  const ended = new Set([...gone.values()].map(a => a[0].id));
+  let changed = 0;
+  for (const [id, n] of left) changed += ended.has(id) ? n : n - 1;
+  return [kept, extra, changed];
+}
+
 export async function loadOrders(buf, override) {
   const { table, date1904, merged } = await readTable(buf);
   const [hi] = findHeader(table);
@@ -299,9 +359,13 @@ export async function loadOrders(buf, override) {
   const hasAmount = "amount" in cols;
   const [state, flag] = statusColumns(header);
   if (override && override.status != null && !state.includes(cols.status)) state.push(cols.status);
-  const ids = new Map(), rows = [], byOrder = new Map(), seen = new Map();
+  const ids = new Map(), byOrder = new Map(), seen = new Map();
+  let rows = [];
+  const names = header.map(norm), lineName = LINE_ID.find(a => names.includes(a)), lineCol = lineName ? names.indexOf(lineName) : -1;
+  const options = names.flatMap((n, i) => (i !== lineCol && OPTION.some(w => n.includes(w)) ? [i] : []));
+  const keys = [], gone = new Map(), recs = []; // 한 파일 안에서 겹친 줄을 찾는 데 쓴다
   const fill = new Set([...["date", "order_id", "product", "channel", "status"].filter(k => k in cols).map(k => cols[k]), ...state, ...flag]); // 금액은 채우면 두 번 더해진다
-  const info = { header: header.map(text), cols, columns: Object.fromEntries(Object.entries(cols).map(([k, i]) => [k, text(header[i])])), cancelled: 0, unpaid: 0, unknownFlag: 0, skipped: 0, continued: 0, warnings: [] };
+  const info = { header: header.map(text), cols, columns: Object.fromEntries(Object.entries(cols).map(([k, i]) => [k, text(header[i])])), cancelled: 0, unpaid: 0, unknownFlag: 0, skipped: 0, continued: 0, repeated: 0, warnings: [] };
   const cell = (r, k) => (k in cols ? r[cols[k]] ?? null : null);
 
   const lineAmount = r => {
@@ -313,34 +377,54 @@ export async function loadOrders(buf, override) {
   for (let n = hi + 1; n < table.length; n++) {
     const r = Array.from(table[n]);
     if (Array.from(r).every(c => c === null || c === undefined || c === "")) continue;
-    let up = 0;
-    for (const [c, t] of merged.get(n) || []) if (fill.has(c) && t > hi) { r[c] = table[t][c] ?? null; up = 1; }
-    info.continued += up;
+    const up = new Set();
+    for (const [c, t] of merged.get(n) || []) if (fill.has(c) && t > hi) { r[c] = table[t][c] ?? null; up.add(c); }
+    if (up.size) info.continued++;
+    const keyId = idText(cell(r, "order_id"));
+    let lineId = lineCol >= 0 && !up.has(lineCol) ? idText(r[lineCol]) : "";
+    if (lineId === keyId && lineCol !== cols.order_id) lineId = ""; // 줄 번호 칸에 주문번호를 그대로 적은 파일
+    const date = toDate(cell(r, "date"), date1904), product = text(cell(r, "product")).trim(), channel = text(cell(r, "channel")).trim(), option = options.map(i => text(r[i]).trim());
+    recs.push({ n, r, up: up.size > 0, keyId, lineId, date, product, channel, option, count: toNum(cell(r, "qty")), amount: lineAmount(r) });
+  }
+
+  const badOrder = badId(recs.map(x => [x.keyId, { date: x.date, line: JSON.stringify([x.date, x.product, x.channel, x.option, x.count, x.amount, x.lineId]) }]), oddOrder);
+  const badLine = badId(recs.map(x => [x.lineId, null]), lines => (lines.length > 1 ? lines.length : 0));
+  for (const { n, r, up, keyId, lineId, date, product, channel, option, count, amount } of recs) {
     const [cancelled, unknown] = isCancelled(r, state, flag);
-    const keyId = text(cell(r, "order_id")).trim(), keyDate = toDate(cell(r, "date"), date1904);
-    if (keyId && keyDate) {
-      if (!SHORT_ID.test(keyId)) {
-        if (!seen.has(keyId)) seen.set(keyId, { lines: new Set(), gone: 0 });
-        if (cancelled) seen.get(keyId).gone++;
-        seen.get(keyId).lines.add(JSON.stringify([keyDate, text(cell(r, "product")).trim(), text(cell(r, "channel")).trim(), lineAmount(r)]));
-      }
+    const byLine = lineId.length >= SHORT_LINE && !badLine(lineId);
+    let id = null;
+    if (byLine) id = JSON.stringify([true, lineId, keyId]);
+    else if (keyId && !badOrder(keyId) && !up) id = JSON.stringify([false, keyId, badLine(lineId) ? "" : lineId]);
+    const key = id && JSON.stringify([id, date, product, channel, option]);
+    if (keyId && date && !badOrder(keyId)) {
+      const line = JSON.stringify([date, product, channel, amount]);
+      if (!seen.has(keyId)) seen.set(keyId, { lines: new Set(), gone: new Set() });
+      seen.get(keyId).lines.add(line);
+      if (cancelled) seen.get(keyId).gone.add(JSON.stringify([date, product, channel, option, count, amount, badLine(lineId) ? "" : lineId])); // 옵션이나 줄 번호만 다른 두 줄은 따로 센다
     }
-    if (cancelled) { info.cancelled++; continue; }
+    if (cancelled) { info.cancelled++; if (key) { if (!gone.has(key)) gone.set(key, []); gone.get(key).push({ id, qty: count, amount }); } continue; }
     if (state.some(i => UNPAID.test(norm(r[i])))) { info.unpaid++; continue; }
     if (unknown) info.unknownFlag++;
-    const date = toDate(cell(r, "date"), date1904), product = text(cell(r, "product")).trim();
-    const amount = lineAmount(r);
     if (!date || !product || amount === null) { info.skipped++; continue; }
-    const raw = text(cell(r, "order_id")).trim() || `row${n}`;
+    const raw = keyId || `row${n}`;
     if (!ids.has(raw)) ids.set(raw, ids.size + 1);
     const oid = ids.get(raw);
-    if (!byOrder.has(oid)) byOrder.set(oid, []);
-    byOrder.get(oid).push(amount);
-    rows.push({ date, order_id: oid, product, amount, channel: text(cell(r, "channel")).trim() || "전체" });
+    keys.push({ key, id, byLine, qty: count, amount });
+    rows.push({ date, order_id: oid, product, amount, channel: channel || "전체" });
+  }
+  let extra, changed;
+  [rows, extra, changed] = dropRepeated(rows, keys, gone, info);
+  const maybe = [...extra.values()].reduce((a, n) => a + n, 0);
+  for (const r of rows) {
+    if (!byOrder.has(r.order_id)) byOrder.set(r.order_id, []);
+    byOrder.get(r.order_id).push(r.amount);
   }
   if (!rows.length) throw new OrderFileError("읽을 수 있는 주문이 없습니다. 날짜와 금액 열을 확인해 주세요.", { header: info.header, cols, missing: [], orderLevel: [] });
 
   const w = info.warnings, has = header.map(norm);
+  if (info.repeated) w.push(`${info.header[lineCol]}가 같은 ${info.repeated}줄은 한 번만 셌습니다. 한 줄이라도 취소나 반품이면 매출에서 뺐습니다.`);
+  if (changed) w.push(`${info.header[lineCol]}는 같고 상품명, 수량, 금액처럼 내용이 다른 ${changed}줄을 모두 매출에 넣었습니다. 같은 주문이면 매출이 실제보다 큽니다.`);
+  if (maybe) w.push(`주문번호와 상품이 똑같은 줄이 ${maybe}개 더 있어 모두 매출에 넣었습니다. 받은 파일을 이어 붙였다면 매출이 실제보다 큽니다. 파일을 따로 올려 주세요.`);
   if (info.skipped) w.push(`날짜, 상품명, 금액 중 하나를 읽지 못한 ${info.skipped}줄은 뺐습니다. 합계 줄이 아니면 매출이 실제보다 적습니다.`);
   if (info.continued) w.push(`셀이 병합된 ${info.continued}줄은 윗줄과 같은 주문으로 셌습니다.`);
   if (info.unpaid) w.push(`입금대기처럼 결제 전으로 표시된 ${info.unpaid}줄은 뺐습니다.`);
@@ -354,31 +438,35 @@ export async function loadOrders(buf, override) {
   if (!("order_id" in cols)) w.push("주문번호 열이 없어 한 줄을 주문 1건으로 셌습니다.");
   else if (has[cols.order_id] === "상품주문번호") w.push("상품주문번호만 있어 주문 수가 실제보다 많을 수 있습니다.");
   if ([...ids.keys()].some(k => SHORT_ID.test(k))) w.push("주문번호가 2.02E+15처럼 줄어 있어 주문 수와 객단가가 틀릴 수 있습니다. 엑셀에서 다시 저장한 파일 말고 쇼핑몰에서 받은 원본을 올려 주세요.");
+  else if ([...ids.keys()].some(badOrder)) w.push("주문번호 끝자리가 0으로 바뀌어 있어 주문 수와 객단가가 틀릴 수 있습니다. 엑셀에서 다시 저장한 파일 말고 쇼핑몰에서 받은 원본을 올려 주세요.");
   const multi = [...byOrder.values()].filter(a => a.length > 1);
   if (hasAmount && multi.length >= 3 && multi.filter(a => new Set(a).size === 1).length / multi.length > 0.8) w.push("상품이 여러 개인 주문의 금액이 줄마다 같습니다. 주문 전체 금액이 반복된 것이면 매출이 실제보다 큽니다.");
   info.rows = rows.length;
   info.firstDate = rows.reduce((a, r) => (r.date < a ? r.date : a), rows[0].date);
   info.lastDate = rows.reduce((a, r) => (r.date > a ? r.date : a), rows[0].date);
   info.end = [...seen.values()].flatMap(one => [...one.lines].map(l => JSON.parse(l)[0])).reduce((a, d) => (d > a ? d : a), info.lastDate); // 취소된 줄까지 본 마지막 날
-  info.seen = new Map([...seen].map(([k, one]) => [k, { oid: ids.get(k), ...one }]));
-  info.blind = !("order_id" in cols) || [...ids.keys()].some(k => SHORT_ID.test(k)); // 겹친 주문을 찾을 수 없는 파일
+  info.seen = new Map([...seen].map(([k, one]) => [k, { oid: ids.get(k), extra: extra.get(ids.get(k)) || 0, ...one }]));
+  info.blind = !("order_id" in cols) || [...ids.keys()].some(badOrder); // 겹친 주문을 찾을 수 없는 파일
   return { rows, info };
 }
 
 async function digest(buf) {
-  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf))).join(",");
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf)), b => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** 지난 기간만 담은 파일(예: 12월 파일과 함께 올린 11월 파일)을 뺀 나머지 */
 const currentFiles = infos => infos.filter(i => !infos.some(o => o.firstDate > i.span[1]));
 
+/** 같은 주문이 든 두 파일 가운데 a를 쓸지. 취소가 더 반영된 파일, 겹친 줄이 적은 파일, 줄이 더 많이 든 파일의 순서로 고른다 */
+const better = (a, b) => (a.gone.size - b.gone.size || b.extra - a.extra || a.lines.size - b.lines.size) > 0;
+
 /** files: [{name, buf, override}] → {rows, infos, warnings} */
 export async function loadMany(files) {
-  const seenFile = new Set();
+  const digests = [];
   for (const f of files) {
     const h = await digest(f.buf);
-    if (seenFile.has(h)) throw new OrderFileError(`"${f.name}"과 똑같은 파일이 이미 있습니다. 매출이 두 배가 되므로 하나만 올려 주세요.`);
-    seenFile.add(h);
+    if (digests.includes(h)) throw new OrderFileError(`"${f.name}"과 똑같은 파일이 이미 있습니다. 매출이 두 배가 되므로 하나만 올려 주세요.`);
+    digests.push(h);
   }
   let rows = [];
   const infos = [], warnings = [], top = [];
@@ -389,14 +477,15 @@ export async function loadMany(files) {
     infos.push(part.info);
     for (const w of part.info.warnings) warnings.push(files.length > 1 ? `${f.name}: ${w}` : w);
   }
-  // 같은 주문이 여러 파일에 있으면 마지막 주문일이 가장 늦은 파일 것만 센다. 그날이 같으면 취소가 더 반영된 파일 것을 쓴다.
+  // 같은 주문이 여러 파일에 있으면 마지막 주문일이 가장 늦은 파일 것만 센다. 그날이 같으면 better로 고른다.
+  // 그래도 같으면 파일 내용으로 정해, 올린 순서에 따라 결과가 달라지지 않게 한다.
   // 주문번호가 같아도 날짜, 상품명, 채널, 금액이 모두 같은 줄이 없으면 다른 주문으로 본다.
   const kept = new Map(), drop = new Set();
   // 주문번호만 같은 두 주문. 판매 채널이 서로 다르게 적혀 있으면 다른 쇼핑몰의 주문이다.
   const channelsOf = o => new Set([...o.lines].map(l => JSON.parse(l)[2]));
   const mayBeSame = (a, b) => { const x = channelsOf(a), y = channelsOf(b); return x.has("") || y.has("") || [...x].some(c => y.has(c)); };
   let dup = 0, near = 0, shop = infos.map((_, k) => k);
-  const newest = infos.map((_, k) => k).sort((a, b) => (infos[a].end === infos[b].end ? b - a : infos[a].end < infos[b].end ? 1 : -1));
+  const newest = infos.map((_, k) => k).sort((a, b) => (infos[a].end === infos[b].end ? (digests[a] < digests[b] ? 1 : -1) : infos[a].end < infos[b].end ? 1 : -1));
   for (const k of newest) {
     for (const [id, one] of infos[k].seen) {
       one.file = k;
@@ -407,7 +496,7 @@ export async function loadMany(files) {
         let old = one;
         dup++;
         shop = shop.map(s => (s === from ? to : s));
-        if (infos[k].end === infos[had.file].end && one.gone > had.gone) { others[same] = one; old = had; }
+        if (infos[k].end === infos[had.file].end && better(one, had)) { others[same] = one; old = had; }
         drop.add(`${old.file}:${old.oid}`);
         continue;
       }
