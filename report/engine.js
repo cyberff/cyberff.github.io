@@ -23,8 +23,8 @@ const KEEP = /(취소|반품|환불)(요청|신청|접수|처리)?(철회|거부
 const DONE = /(취소|반품|환불)(처리)?완료(?!철회)/; // "반품완료(수취거부)"는 끝난 반품이다
 const UNPAID = /^(?:(무통장)?(입금|결제)(전|대기|대기중|예정|확인중)|미(입금|결제)|unpaid|payment(waiting|pending)|(pending|awaiting)payment)$/; // 아직 돈을 받지 않은 주문
 const EN_CANCEL = /cancel|refund|return/; // Cancelled, Refunded, CANCEL_REQUEST, RETURN_REJECT
-const EN_KEEP = /reject|withdraw|denied|declined|^(not?|non|un)-?(cancel|refund|return)/;
-const TOTAL = /^(?:(총|누)?(합계|소계|총계|누계|계)|(sub|grand)?total)$/;
+const EN_KEEP = /^(not?|non|un)-?(cancel|refund|return)|^(?!.*(cancell?ed|refunded|returned)).*(reject|withdraw|denied|declined)/; // "cancelled (refund rejected)"는 취소다
+const PARTIAL = /부분|일부|partial/; // 얼마를 돌려줬는지 알 수 없다
 const SHORT_ID = /^\d(\.\d+)?e\+\d+$/i; // 엑셀이 줄여 버린 주문번호
 const KEEP_EXACT = new Set([
   ...CANCEL.flatMap(c => ["없음", "아님", "안함", "불가"].map(s => c + s)), ...CANCEL.map(c => "미" + c)]);
@@ -123,7 +123,8 @@ function colIndex(ref) {
 }
 
 function parseSheet(xml, shared) {
-  const rows = [];
+  const rows = [], at = new Map(); // at: 엑셀 행 번호 → 배열 위치
+  let num = 0;
   for (const r of xml.matchAll(/<(?:\w+:)?row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g)) {
     const row = [];
     let next = 0;
@@ -146,7 +147,21 @@ function parseSheet(xml, shared) {
       while (row.length < i) row.push(null);
       row[i] = v;
     }
+    num = Number(attr(r[1], "r")) || num + 1;
+    at.set(num, rows.length);
     rows.push(row);
+  }
+  // 세로로 병합된 칸: 행 → (열 → 값이 들어 있는 맨 윗행)
+  rows.merged = new Map();
+  for (const m of xml.matchAll(/<(?:\w+:)?mergeCell\b[^>]*\bref="([A-Z]+)(\d+):[A-Z]+(\d+)"/g)) {
+    const c = colIndex(m[1]), top = at.get(+m[2]);
+    if (top === undefined) continue;
+    for (let n = +m[2] + 1; n <= Math.min(+m[3], num); n++) {
+      const i = at.get(n);
+      if (i === undefined) continue;
+      if (!rows.merged.has(i)) rows.merged.set(i, new Map());
+      rows.merged.get(i).set(c, top);
+    }
   }
   return rows;
 }
@@ -177,7 +192,7 @@ async function readXlsx(buf) {
   if (!sheets.length) throw new OrderFileError("엑셀 파일에 내용이 없습니다.");
   let best = sheets[0], score = findHeader(best)[1];
   for (const s of sheets.slice(1)) { const k = findHeader(s)[1]; if (k > score) { best = s; score = k; } }
-  return { table: best, date1904 };
+  return { table: best, date1904, merged: best.merged };
 }
 
 // ---------- CSV ----------
@@ -213,7 +228,7 @@ async function readTable(buf) {
   const delim = [",", "\t", ";"].reduce((a, d) => (first.split(d).length > first.split(a).length ? d : a));
   const table = parseCsv(s, delim);
   if (!table.length) throw new OrderFileError("파일에 내용이 없습니다.");
-  return { table, date1904: false };
+  return { table, date1904: false, merged: new Map() };
 }
 
 // ---------- 열 찾기 ----------
@@ -253,6 +268,7 @@ function statusColumns(header) {
 }
 
 function readCancel(v) { // "cancel" 취소, "keep" 살아 있음, "unknown" 알 수 없음, "" 관계없는 값
+  if (PARTIAL.test(v) && (CANCEL.some(c => v.includes(c)) || EN_CANCEL.test(v))) return "unknown";
   if (!CANCEL.some(c => v.includes(c))) return !EN_CANCEL.test(v) ? "" : EN_KEEP.test(v) ? "keep" : "cancel";
   if (DONE.test(v)) return "cancel";
   if (KEEP_EXACT.has(v) || KEEP.test(v)) return "keep";
@@ -262,9 +278,9 @@ function readCancel(v) { // "cancel" 취소, "keep" 살아 있음, "unknown" 알
 export function isCancelled(r, state, flag) {
   let unknown = false;
   for (const i of state) {
-    const said = readCancel(norm(r[i]));
+    const v = norm(r[i]), said = readCancel(v);
     if (said === "cancel") return [true, false];
-    if (said === "unknown") unknown = true;
+    if (said === "unknown" || YES.has(v)) unknown = true; // 클레임여부=Y는 교환인지 반품인지 알 수 없다
   }
   for (const i of flag) {
     const v = norm(r[i]), said = readCancel(v);
@@ -275,21 +291,8 @@ export function isCancelled(r, state, flag) {
 }
 
 // ---------- 주문 읽기 ----------
-const blank = v => v === null || v === undefined || v === "";
-const FILL = ["date", "order_id", "channel", "status"];
-
-// 셀이 병합된 파일은 둘째 상품부터 주문번호와 날짜가 비어 있다. 윗줄 주문의 상품인지 본다.
-function isContinued(r, cols, above) {
-  const at = k => (k in cols ? r[cols[k]] ?? null : null);
-  if (!blank(at("date")) || !text(at("product")).trim()) return false;
-  const id = text(at("order_id")).trim();
-  if (id && id !== text(above.cells.order_id).trim()) return false;
-  const money = "amount" in cols ? ["amount"] : ["qty", "unit_price"];
-  return money.every(k => toNum(at(k)) !== null) && !Array.from(r).some(c => TOTAL.test(norm(c)));
-}
-
 export async function loadOrders(buf, override) {
-  const { table, date1904 } = await readTable(buf);
+  const { table, date1904, merged } = await readTable(buf);
   const [hi] = findHeader(table);
   const header = Array.from(table[hi], v => v ?? null);
   const cols = matchColumns(header, override);
@@ -297,37 +300,36 @@ export async function loadOrders(buf, override) {
   const [state, flag] = statusColumns(header);
   if (override && override.status != null && !state.includes(cols.status)) state.push(cols.status);
   const ids = new Map(), rows = [], byOrder = new Map(), seen = new Map();
-  let above = null;
+  const fill = new Set([...["date", "order_id", "product", "channel", "status"].filter(k => k in cols).map(k => cols[k]), ...state, ...flag]); // 금액은 채우면 두 번 더해진다
   const info = { header: header.map(text), cols, columns: Object.fromEntries(Object.entries(cols).map(([k, i]) => [k, text(header[i])])), cancelled: 0, unpaid: 0, unknownFlag: 0, skipped: 0, continued: 0, warnings: [] };
   const cell = (r, k) => (k in cols ? r[cols[k]] ?? null : null);
+
+  const lineAmount = r => {
+    if (hasAmount) return toNum(cell(r, "amount"));
+    const price = toNum(cell(r, "unit_price")), qty = toNum(cell(r, "qty"));
+    return price === null || qty === null ? null : qty * price;
+  };
 
   for (let n = hi + 1; n < table.length; n++) {
     const r = Array.from(table[n]);
     if (Array.from(r).every(c => c === null || c === undefined || c === "")) continue;
-    let joined = null;
-    if (above && "order_id" in cols && isContinued(r, cols, above)) {
-      joined = above;
-      for (const k of FILL) if (k in cols && blank(cell(r, k))) r[cols[k]] = above.cells[k];
-      info.continued++;
-    }
-    let [cancelled, unknown] = isCancelled(r, state, flag);
-    if (joined?.cancelled && !cancelled) unknown = true; // 윗줄만 취소인지 주문 전체가 취소인지 알 수 없다
+    let up = 0;
+    for (const [c, t] of merged.get(n) || []) if (fill.has(c) && t > hi) { r[c] = table[t][c] ?? null; up = 1; }
+    info.continued += up;
+    const [cancelled, unknown] = isCancelled(r, state, flag);
     const keyId = text(cell(r, "order_id")).trim(), keyDate = toDate(cell(r, "date"), date1904);
     if (keyId && keyDate) {
-      if (!joined) above = { cells: Object.fromEntries(FILL.map(k => [k, cell(r, k)])), cancelled };
       if (!SHORT_ID.test(keyId)) {
-        if (!seen.has(keyId)) seen.set(keyId, new Set());
-        seen.get(keyId).add(JSON.stringify([keyDate, text(cell(r, "product")).trim(), text(cell(r, "channel")).trim()]));
+        if (!seen.has(keyId)) seen.set(keyId, { lines: new Set(), gone: 0 });
+        if (cancelled) seen.get(keyId).gone++;
+        seen.get(keyId).lines.add(JSON.stringify([keyDate, text(cell(r, "product")).trim(), text(cell(r, "channel")).trim(), lineAmount(r)]));
       }
-    } else if (!joined) above = null;
+    }
     if (cancelled) { info.cancelled++; continue; }
     if (state.some(i => UNPAID.test(norm(r[i])))) { info.unpaid++; continue; }
     if (unknown) info.unknownFlag++;
     const date = toDate(cell(r, "date"), date1904), product = text(cell(r, "product")).trim();
-    const qty = "qty" in cols ? toNum(cell(r, "qty")) : 1;
-    let amount;
-    if (hasAmount) amount = toNum(cell(r, "amount"));
-    else { const price = toNum(cell(r, "unit_price")); amount = price === null || qty === null ? null : qty * price; }
+    const amount = lineAmount(r);
     if (!date || !product || amount === null) { info.skipped++; continue; }
     const raw = text(cell(r, "order_id")).trim() || `row${n}`;
     if (!ids.has(raw)) ids.set(raw, ids.size + 1);
@@ -340,7 +342,7 @@ export async function loadOrders(buf, override) {
 
   const w = info.warnings, has = header.map(norm);
   if (info.skipped) w.push(`날짜, 상품명, 금액 중 하나를 읽지 못한 ${info.skipped}줄은 뺐습니다. 합계 줄이 아니면 매출이 실제보다 적습니다.`);
-  if (info.continued) w.push(`주문번호와 날짜가 빈 ${info.continued}줄은 바로 윗줄 주문의 상품으로 셌습니다.`);
+  if (info.continued) w.push(`셀이 병합된 ${info.continued}줄은 윗줄과 같은 주문으로 셌습니다.`);
   if (info.unpaid) w.push(`입금대기처럼 결제 전으로 표시된 ${info.unpaid}줄은 뺐습니다.`);
   if (!state.length && !flag.length) w.push("주문 상태 열이 없어 취소와 반품을 빼지 못했습니다.");
   if (info.unknownFlag) w.push(`취소인지 알 수 없는 ${info.unknownFlag}줄을 매출에 넣었습니다.`);
@@ -357,7 +359,9 @@ export async function loadOrders(buf, override) {
   info.rows = rows.length;
   info.firstDate = rows.reduce((a, r) => (r.date < a ? r.date : a), rows[0].date);
   info.lastDate = rows.reduce((a, r) => (r.date > a ? r.date : a), rows[0].date);
-  info.seen = new Map([...seen].map(([k, lines]) => [k, { oid: ids.get(k), lines }]));
+  info.end = [...seen.values()].flatMap(one => [...one.lines].map(l => JSON.parse(l)[0])).reduce((a, d) => (d > a ? d : a), info.lastDate); // 취소된 줄까지 본 마지막 날
+  info.seen = new Map([...seen].map(([k, one]) => [k, { oid: ids.get(k), ...one }]));
+  info.blind = !("order_id" in cols) || [...ids.keys()].some(k => SHORT_ID.test(k)); // 겹친 주문을 찾을 수 없는 파일
   return { rows, info };
 }
 
@@ -366,7 +370,7 @@ async function digest(buf) {
 }
 
 /** 지난 기간만 담은 파일(예: 12월 파일과 함께 올린 11월 파일)을 뺀 나머지 */
-const currentFiles = infos => infos.filter(i => !infos.some(o => o.firstDate > i.lastDate));
+const currentFiles = infos => infos.filter(i => !infos.some(o => o.firstDate > i.span[1]));
 
 /** files: [{name, buf, override}] → {rows, infos, warnings} */
 export async function loadMany(files) {
@@ -385,29 +389,51 @@ export async function loadMany(files) {
     infos.push(part.info);
     for (const w of part.info.warnings) warnings.push(files.length > 1 ? `${f.name}: ${w}` : w);
   }
-  // 같은 주문이 여러 파일에 있으면 마지막 주문일이 가장 늦은 파일 것만 센다.
-  // 주문번호가 같아도 날짜, 상품명, 채널이 모두 같은 줄이 없으면 다른 쇼핑몰의 주문으로 본다.
+  // 같은 주문이 여러 파일에 있으면 마지막 주문일이 가장 늦은 파일 것만 센다. 그날이 같으면 취소가 더 반영된 파일 것을 쓴다.
+  // 주문번호가 같아도 날짜, 상품명, 채널, 금액이 모두 같은 줄이 없으면 다른 주문으로 본다.
   const kept = new Map(), drop = new Set();
-  let dup = 0;
-  const newest = infos.map((_, k) => k).sort((a, b) => (infos[a].lastDate === infos[b].lastDate ? b - a : infos[a].lastDate < infos[b].lastDate ? 1 : -1));
+  // 주문번호만 같은 두 주문. 판매 채널이 서로 다르게 적혀 있으면 다른 쇼핑몰의 주문이다.
+  const channelsOf = o => new Set([...o.lines].map(l => JSON.parse(l)[2]));
+  const mayBeSame = (a, b) => { const x = channelsOf(a), y = channelsOf(b); return x.has("") || y.has("") || [...x].some(c => y.has(c)); };
+  let dup = 0, near = 0, shop = infos.map((_, k) => k);
+  const newest = infos.map((_, k) => k).sort((a, b) => (infos[a].end === infos[b].end ? b - a : infos[a].end < infos[b].end ? 1 : -1));
   for (const k of newest) {
-    for (const [id, { oid, lines }] of infos[k].seen) {
-      const others = kept.get(id) || [];
-      if (others.some(o => [...lines].some(l => o.has(l)))) { dup++; drop.add(`${k}:${oid}`); } else kept.set(id, [...others, lines]);
+    for (const [id, one] of infos[k].seen) {
+      one.file = k;
+      if (!kept.has(id)) kept.set(id, []);
+      const others = kept.get(id), same = others.findIndex(o => [...one.lines].some(l => o.lines.has(l)));
+      if (same >= 0) {
+        const had = others[same], from = shop[k], to = shop[had.file];
+        let old = one;
+        dup++;
+        shop = shop.map(s => (s === from ? to : s));
+        if (infos[k].end === infos[had.file].end && one.gone > had.gone) { others[same] = one; old = had; }
+        drop.add(`${old.file}:${old.oid}`);
+        continue;
+      }
+      if (others.some(o => mayBeSame(one, o))) near++;
+      others.push(one);
     }
     delete infos[k].seen;
   }
+  infos.forEach((info, k) => { // 같은 주문이 든 파일끼리는 한 쇼핑몰로 보고 기간을 합친다
+    const mine = infos.filter((_, j) => shop[j] === shop[k]);
+    info.span = [mine.map(i => i.firstDate).sort()[0], mine.map(i => i.lastDate).sort().at(-1)];
+  });
   rows = rows.filter(r => !drop.has(r.order_id));
   if (dup) top.push(`여러 파일에 함께 있는 주문 ${dup.toLocaleString("ko-KR")}건은 한 번만 셌습니다.`);
+  if (near) top.push(`여러 파일에서 주문번호는 같고 내용이 다른 주문 ${near.toLocaleString("ko-KR")}건을 모두 매출에 넣었습니다. 같은 주문이면 매출이 실제보다 큽니다.`);
   if (!rows.length) throw new OrderFileError("읽을 수 있는 주문이 없습니다. 날짜와 금액 열을 확인해 주세요.");
-  if (infos.some((a, n) => infos.slice(n + 1).some(b => (!a.columns.order_id || !b.columns.order_id) && a.firstDate <= b.lastDate && b.firstDate <= a.lastDate))) top.push("주문번호가 없어 여러 파일에 겹친 주문을 찾지 못했습니다. 같은 쇼핑몰 파일이면 매출이 두 배가 될 수 있습니다.");
+  if (infos.some((a, n) => infos.slice(n + 1).some(b => (a.blind || b.blind) && a.firstDate <= b.lastDate && b.firstDate <= a.lastDate))) top.push("주문번호가 없거나 줄어 있어 여러 파일에 겹친 주문을 찾지 못했습니다. 같은 쇼핑몰 파일이면 매출이 두 배가 될 수 있습니다.");
   const now = currentFiles(infos);
   if (now.length < infos.length) top.push(`${infos.filter(i => !now.includes(i)).map(i => i.lastDate).sort().at(-1)}까지만 있는 파일은 지난 기록으로만 썼습니다. 다른 쇼핑몰 파일이면 같은 기간으로 다시 받아 주세요.`);
   warnings.unshift(...top);
-  const last = [...new Set(now.map(i => i.lastDate))].sort(), first = [...new Set(now.map(i => i.firstDate))].sort();
+  const last = [...new Set(now.map(i => i.span[1]))].sort(), first = [...new Set(now.map(i => i.span[0]))].sort();
   if (last.length > 1) warnings.push(`파일마다 마지막 주문일이 다릅니다(${last[0]} ~ ${last.at(-1)}). 늦게 끝난 파일만 있는 날은 줄어든 것처럼 보일 수 있습니다.`);
   if (first.length > 1 && first.at(-1) > addDays(last[0], -7)) warnings.push(`파일마다 첫 주문일이 다릅니다(${first[0]} ~ ${first.at(-1)}). 늘어난 것처럼 보일 수 있으니 모두 8일 이상으로 받아 주세요.`);
-  return { rows, infos, warnings, lastCommon: last[0] };
+  // 기준 날짜. 그날 주문이 모두 취소됐으면 주문이 남은 바로 앞 날이다
+  const days = [...new Set(rows.map(r => r.date))].sort();
+  return { rows, infos, warnings, lastCommon: days.filter(d => d <= last[0]).at(-1) ?? days[0] };
 }
 
 // ---------- 계산 ----------
