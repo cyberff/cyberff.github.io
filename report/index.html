@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 이 페이지는 우리 사이트와 방문 수 집계 주소 말고는 어디에도 연결할 수 없다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://hql.goatcounter.com; connect-src https://hql.goatcounter.com; base-uri 'none'; form-action 'none'">
+<title>주문 엑셀 매출 리포트 — 가입 없이 무료 | HQL</title>
+<meta name="description" content="쇼핑몰에서 내려받은 주문 엑셀이나 CSV를 올리면 매출, 주문 수, 객단가, 크게 변한 상품을 한 장으로 정리합니다. 파일은 서버로 보내지 않고 브라우저 안에서 읽습니다.">
+<link rel="canonical" href="https://cyberff.github.io/report/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="/">HQL</a>
+    <span class="beta">시험 운영 중 · 무료</span>
+  </header>
+
+  <main>
+    <section id="start" aria-labelledby="title">
+      <div class="intro">
+        <h1 id="title">주문 엑셀을 올리면 어제 매출이 한&nbsp;장으로 나옵니다</h1>
+        <p class="lede">쇼핑몰에서 내려받은 주문 파일을 그대로 올리세요. 가입하지 않아도 바로 볼 수 있습니다.</p>
+      </div>
+      <div class="drop" id="drop">
+        <input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" multiple class="sr">
+        <label for="file" class="btn">주문 파일 고르기</label>
+        <p class="hint">또는 이 칸에 파일을 끌어다 놓으세요. 엑셀(.xlsx)과 CSV를 읽고, 여러 개를 합칠 수 있습니다.</p>
+        <button type="button" class="link" id="try">파일 없이 예시로 먼저 보기</button>
+      </div>
+      <p class="lock"><strong>파일은 이 브라우저 안에서만 읽습니다.</strong> 우리 서버로 보내지 않고 저장하지도 않습니다. 고객 이름, 전화번호, 주소는 쓰지 않습니다.</p>
+      <dl class="what">
+        <div><dt>어제 매출</dt><dd>매출, 주문 수, 객단가를 전날과 최근 7일 평균에 견줍니다.</dd></div>
+        <div><dt>크게 변한 것</dt><dd>평소보다 절반 넘게 줄거나 80% 넘게 늘어난 상품과 판매 채널을 먼저 보여 줍니다.</dd></div>
+        <div><dt>취소와 반품</dt><dd>주문 상태를 보고 매출에서 뺍니다.</dd></div>
+      </dl>
+    </section>
+
+    <div id="status" role="status" aria-live="polite"></div>
+
+    <section id="mapping" hidden aria-labelledby="map-title">
+      <h2 id="map-title" tabindex="-1">어느 열인지 골라 주세요</h2>
+      <p id="map-why"></p>
+      <div id="map-fields" class="fields"></div>
+      <div class="row"><button type="button" class="btn" id="map-go">이대로 계산하기</button><button type="button" class="link" id="map-cancel">취소</button></div>
+    </section>
+
+    <article id="report" hidden aria-labelledby="r-title">
+      <div class="bar no-print">
+        <label>날짜 <select id="day"></select></label>
+        <div class="acts">
+          <button type="button" id="copy">요약 복사</button>
+          <button type="button" id="print">인쇄 · PDF</button>
+          <button type="button" id="add">파일 더하기</button>
+          <button type="button" id="reset">처음으로</button>
+        </div>
+      </div>
+      <div class="sheet">
+        <p class="demo" id="demo" hidden>가상 데이터로 만든 예시입니다</p>
+        <h2 id="r-title" tabindex="-1"></h2>
+        <p class="note" id="r-note" hidden></p>
+        <div class="head" id="head"></div>
+        <section><h3>확인이 필요한 변화</h3><div id="alerts"></div></section>
+        <section>
+          <h3 id="trend-title">최근 매출</h3>
+          <div id="chart" class="chart"></div>
+          <details class="no-print"><summary>표로 보기</summary><div id="trend-table" class="scroll"></div></details>
+        </section>
+        <div class="pair">
+          <section><h3>많이 팔린 상품</h3><div id="products"></div></section>
+          <section><h3>판매 채널</h3><div id="channels"></div></section>
+        </div>
+        <section id="warn-box"><h3>숫자를 믿기 전에 확인하세요</h3><ul id="warns"></ul><div id="columns" class="cols"></div></section>
+      </div>
+      <section class="next no-print" aria-labelledby="next-title">
+        <h2 id="next-title">매일 쓰려면 무엇이 더 필요하세요?</h2>
+        <p>아직 없는 기능입니다. 많이 누르신 것부터 만들겠습니다.</p>
+        <div class="wants">
+          <button type="button" data-want="auto">매일 아침 메일로 받기</button>
+          <button type="button" data-want="history">지난 기록 보관하고 비교하기</button>
+          <button type="button" data-want="connect">파일 없이 쇼핑몰 연결하기</button>
+        </div>
+        <p id="want-done" role="status" aria-live="polite"></p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <p>HQL · 문의 corphql26@gmail.com · <a href="/privacy.html">개인정보 처리방침</a></p>
+    <p>쿠키 없이 방문 수, 리포트를 만든 횟수, 위 기능 단추를 누른 횟수만 셉니다. 파일 이름과 내용은 세지 않습니다. 시험 운영 중이라 계산이 틀릴 수 있으니 중요한 결정 전에는 쇼핑몰 화면의 매출과 맞춰 보세요.</p>
+  </footer>
+</div>
+<div id="tip" class="tip" hidden></div>
+<noscript><p class="wrap">이 페이지는 자바스크립트가 켜져 있어야 작동합니다.</p></noscript>
+<script type="module" src="app.js"></script>
+<script data-goatcounter="https://hql.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
