@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy for HQL Shopify apps</title>
+<meta name="description" content="What HQL's Shopify apps access and store: store settings stay in your Shopify store; our server keeps only what Shopify needs to run the app.">
+<style>
+:root{--bg:#EEF1EC;--ink:#1C2620;--soft:#4A5850;--rule:#C7CFC5}
+@media (prefers-color-scheme:dark){:root{--bg:#141A16;--ink:#E4EAE3;--soft:#A9B6AC;--rule:#33403A}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}
+main{max-width:720px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.6rem;margin:0 0 6px} h2{font-size:1.1rem;margin:28px 0 8px}
+p,li{max-width:66ch} .soft{color:var(--soft)}
+table{border-collapse:collapse;width:100%} td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--rule);vertical-align:top}
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy policy for HQL Shopify apps</h1>
+<p class="soft">HQL · Effective 2026-12-18</p>
+
+<p>This policy covers the Shopify apps published by HQL: HQL Size Chart and HQL Cookie Consent. It explains what the apps can access in your store, what they keep, and what they never collect. "You" means the merchant who installs an app; "visitors" means the people who browse your store.</p>
+
+<h2>1. What the apps can access</h2>
+<table>
+<tr><th>App</th><th>Shopify permission</th><th>Why</th></tr>
+<tr><td>HQL Size Chart</td><td>Read products (<code>read_products</code>)</td><td>So you can pick the products and collections a size chart applies to</td></tr>
+<tr><td>HQL Cookie Consent</td><td>None</td><td>The banner uses your store's built-in Customer Privacy API in the visitor's browser</td></tr>
+</table>
+<p>Neither app asks for access to orders, customers or payments.</p>
+
+<h2>2. Where your settings are kept</h2>
+<p>Your size charts, banner settings and wording are saved in your own Shopify store, as app data attached to the app installation. Your theme reads them from there. Shopify deletes this app data when you uninstall the app.</p>
+
+<h2>3. What our server keeps</h2>
+<p>To open the app inside your Shopify admin, our server stores one record per store: the store's address (for example <code>example.myshopify.com</code>), the access token Shopify issues for the app, and the permissions granted. It does not store staff names or email addresses. This record is deleted when you uninstall the app, and again when Shopify sends its store data deletion request.</p>
+<p>The server runs on Cloudflare Workers (Cloudflare, Inc.), which may keep short-lived technical logs such as IP addresses of requests to the app.</p>
+
+<h2>4. Your visitors</h2>
+<p>The apps' storefront code runs in the visitor's browser and makes no requests to our server. HQL Size Chart only shows the chart. HQL Cookie Consent passes the visitor's choice to Shopify's Customer Privacy API, which stores it in the visitor's browser; it may also send that choice to Google tags already on your store (Google Consent Mode) if you turn this on. We never receive visitors' names, email addresses, IP addresses, browsing behaviour or consent choices.</p>
+
+<h2>5. Shopify's privacy requests</h2>
+<p>Shopify may send us requests to report or delete a customer's data. Because the apps do not store customer data, there is nothing to report or delete; we answer the request and keep nothing from it.</p>
+
+<h2>6. Sharing</h2>
+<p>We do not sell, rent or share your data, or your visitors' data. Billing is handled by Shopify; we never see your payment details.</p>
+
+<h2>7. Contact</h2>
+<p>Questions or requests about your data: <a href="mailto:corphql26@gmail.com">corphql26@gmail.com</a></p>
+
+<h2>8. Changes</h2>
+<p>If an app needs a new permission or starts keeping new data, we will update this page before releasing that version, and Shopify will ask you to approve any new permission.</p>
+</main>
+</body>
+</html>
