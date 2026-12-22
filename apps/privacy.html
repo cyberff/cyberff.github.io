@@ -39,7 +39,7 @@ a{color:inherit}
 <h2>3. What our server keeps</h2>
 <p>To open the app inside your Shopify admin, our server stores one record per store: the store's address (for example <code>example.myshopify.com</code>), the access token Shopify issues for the app, and the permissions granted. It does not store staff names or email addresses. This record is deleted when you uninstall the app, and again when Shopify sends its store data deletion request.</p>
 <p>The server runs on Cloudflare Workers (Cloudflare, Inc.), which may keep short-lived technical logs such as IP addresses of requests to the app.</p>
-<p>When you click Find address in HQL Store Locator, our server sends the store address you typed to Photon, an address search service run by komoot, and returns the results. We do not send your store's name or your account details, and we do not save the search. The map on the app's own pages is loaded by your browser from OpenFreeMap.</p>
+<p>When you click Find address, or Find missing pins while importing a file, in HQL Store Locator, our server sends the store addresses to Photon, an address search service run by komoot, and returns the results. We do not send your store's name or your account details, and we do not save the search. The map on the app's own pages is loaded by your browser from OpenFreeMap.</p>
 
 <h2>4. Your visitors</h2>
 <p>The storefront code of HQL Size Chart and HQL Cookie Consent runs in the visitor's browser and makes no requests to our server. HQL Size Chart only shows the chart. HQL Cookie Consent passes the visitor's choice to Shopify's Customer Privacy API, which stores it in the visitor's browser; it may also send that choice to Google tags already on your store (Google Consent Mode) if you turn this on.</p>
@@ -50,7 +50,7 @@ a{color:inherit}
 <p>Shopify may send us requests to report or delete a customer's data. Because the apps do not store customer data, there is nothing to report or delete; we answer the request and keep nothing from it.</p>
 
 <h2>6. Sharing</h2>
-<p>We do not sell, rent or share your data, or your visitors' data. Billing is handled by Shopify; we never see your payment details.</p>
+<p>We do not sell or rent your data, or your visitors' data. We do not share it either, except for the store address search described in section 3. Billing is handled by Shopify; we never see your payment details.</p>
 
 <h2>7. Contact</h2>
 <p>Questions or requests about your data: <a href="mailto:corphql26@gmail.com">corphql26@gmail.com</a></p>
