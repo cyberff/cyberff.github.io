@@ -19,9 +19,9 @@ a{color:inherit}
 <body>
 <main>
 <h1>Privacy policy for HQL Shopify apps</h1>
-<p class="soft">HQL · Effective 2026-12-22</p>
+<p class="soft">HQL · Effective 2026-12-23</p>
 
-<p>This policy covers the Shopify apps published by HQL: HQL Size Chart, HQL Cookie Consent and HQL Store Locator. It explains what the apps can access in your store, what they keep, and what they never collect. "You" means the merchant who installs an app; "visitors" means the people who browse your store.</p>
+<p>This policy covers the Shopify apps published by HQL: HQL Size Chart, HQL Cookie Consent, HQL Store Locator and HQL SEO Editor. It explains what the apps can access in your store, what they keep, and what they never collect. "You" means the merchant who installs an app; "visitors" means the people who browse your store.</p>
 
 <h2>1. What the apps can access</h2>
 <table>
@@ -29,20 +29,23 @@ a{color:inherit}
 <tr><td>HQL Size Chart</td><td>Read products (<code>read_products</code>)</td><td>So you can pick the products and collections a size chart applies to</td></tr>
 <tr><td>HQL Cookie Consent</td><td>None</td><td>The banner uses your store's built-in Customer Privacy API in the visitor's browser</td></tr>
 <tr><td>HQL Store Locator</td><td>None</td><td>Your store list is typed in or imported by you. It does not read Shopify locations, products, orders or customers</td></tr>
+<tr><td>HQL SEO Editor</td><td>Read and change products (<code>write_products</code>) and files (<code>write_files</code>)</td><td>To read the names, descriptions, search titles, search descriptions and image alt texts of your products and collections, and to change the search titles, search descriptions and alt texts when you ask it to</td></tr>
 </table>
 <p>None of the apps ask for access to orders, customers or payments.</p>
 
 <h2>2. Where your settings are kept</h2>
 <p>Your size charts, banner settings and wording are saved in your own Shopify store, as app data attached to the app installation. Your theme reads them from there. Shopify deletes this app data when you uninstall the app.</p>
 <p>The same applies to your store list in HQL Store Locator. Stores you set to Shown are public on your storefront. Hidden stores are not printed on your storefront.</p>
+<p>HQL SEO Editor keeps the old texts of your last 30 changes in the same place, so that you can undo them. When you uninstall the app, this history is deleted, but the texts you changed stay in your store.</p>
 
 <h2>3. What our server keeps</h2>
 <p>To open the app inside your Shopify admin, our server stores one record per store: the store's address (for example <code>example.myshopify.com</code>), the access token Shopify issues for the app, and the permissions granted. It does not store staff names or email addresses. This record is deleted when you uninstall the app, and again when Shopify sends its store data deletion request.</p>
 <p>The server runs on Cloudflare Workers (Cloudflare, Inc.), which may keep short-lived technical logs such as IP addresses of requests to the app.</p>
 <p>When you click Find address, or Find missing pins while importing a file, in HQL Store Locator, our server sends the store addresses to Photon, an address search service run by komoot, and returns the results. We do not send your store's name or your account details, and we do not save the search. The map on the app's own pages is loaded by your browser from OpenFreeMap.</p>
+<p>HQL SEO Editor reads and changes your texts directly between your browser and Shopify. They do not pass through our server and are not sent to an AI service.</p>
 
 <h2>4. Your visitors</h2>
-<p>The storefront code of HQL Size Chart and HQL Cookie Consent runs in the visitor's browser and makes no requests to our server. HQL Size Chart only shows the chart. HQL Cookie Consent passes the visitor's choice to Shopify's Customer Privacy API, which stores it in the visitor's browser; it may also send that choice to Google tags already on your store (Google Consent Mode) if you turn this on.</p>
+<p>The storefront code of HQL Size Chart, HQL Cookie Consent and HQL SEO Editor runs in the visitor's browser and makes no requests to our server. HQL Size Chart only shows the chart. HQL SEO Editor only adds structured data, a summary of the page for search engines. HQL Cookie Consent passes the visitor's choice to Shopify's Customer Privacy API, which stores it in the visitor's browser; it may also send that choice to Google tags already on your store (Google Consent Mode) if you turn this on.</p>
 <p>HQL Store Locator makes two kinds of requests from the visitor's browser. When a visitor searches for a city or postcode, the browser downloads a small place list from our server (Cloudflare). The request names a part of the list, such as the first two characters of a postcode, not the full search. When the map is shown, the browser downloads map images and data from OpenFreeMap, an outside map service. As with any web request, Cloudflare and OpenFreeMap receive the visitor's IP address. If a visitor chooses Use my location, the position is used in the browser to sort the stores. It is not sent to us, but the map area then shown is requested from OpenFreeMap. The directions link opens Google Maps when the visitor clicks it. You can switch the map off by choosing List only.</p>
 <p>We do not record visitors' names, email addresses, browsing behaviour, searches, locations or consent choices.</p>
 
