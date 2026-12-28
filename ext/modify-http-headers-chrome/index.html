@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Modify HTTP Headers in Chrome (Request and Response) | HQL</title>
+<meta name="description" content="Two ways to change HTTP headers in Chrome: DevTools overrides for response headers, and an extension for request headers. With examples for CORS, tokens and CSP.">
+<link rel="canonical" href="https://cyberff.github.io/ext/modify-http-headers-chrome/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to modify HTTP headers in Chrome">
+<meta property="og:description" content="Two ways to change HTTP headers in Chrome: DevTools overrides for response headers, and an extension for request headers. With examples for CORS, tokens and CSP.">
+<meta property="og:url" content="https://cyberff.github.io/ext/modify-http-headers-chrome/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to modify HTTP headers in Chrome", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "inLanguage": "en", "image": "https://cyberff.github.io/ext/modify-http-headers-chrome/screen.webp", "author": {"@type": "Organization", "name": "HQL", "url": "https://cyberff.github.io/"}, "publisher": {"@type": "Organization", "name": "HQL", "url": "https://cyberff.github.io/"}, "mainEntityOfPage": "https://cyberff.github.io/ext/modify-http-headers-chrome/"}</script>
+<style>
+:root{--paper:#EEF1EC;--sheet:#F8FAF6;--ink:#1C2620;--ink-soft:#4A5850;--rule:#C7CFC5;--ok:#2F6F4E;--ok-wash:#DCEBDF}
+@media (prefers-color-scheme:dark){:root{--paper:#141A16;--sheet:#1B231E;--ink:#E4EAE3;--ink-soft:#A9B6AC;--rule:#33403A;--ok:#7CC69A;--ok-wash:#1F3A2B}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:1.0625rem;line-height:1.65;overflow-wrap:break-word}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radius:4px}
+.wrap{max-width:752px;margin:0 auto;padding:0 16px}
+.bar{border-bottom:1px solid var(--rule)}
+.bar .wrap{padding-top:14px;padding-bottom:14px}
+.mark{font-weight:800;text-decoration:none}
+h1{font-size:clamp(1.75rem,4.6vw,2.5rem);line-height:1.2;letter-spacing:-.02em;margin:40px 0 12px;text-wrap:balance}
+h2{font-size:1.4rem;line-height:1.3;letter-spacing:-.01em;margin:48px 0 12px;text-wrap:balance}
+p{margin:0 0 16px}
+li{margin:6px 0}
+.meta,.fine,figcaption{color:var(--ink-soft);font-size:.94rem}
+.sum{margin:28px 0;padding:20px 22px;background:var(--sheet);border:1px solid var(--rule);border-radius:12px}
+.sum p:last-child,.cta p:last-child{margin:0}
+.cta{margin:36px 0;padding:20px 22px;background:var(--ok-wash);border-radius:12px}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;padding:11px 20px;font-weight:700;text-decoration:none;line-height:1.5}
+.btn:hover{background:var(--ok)}
+code{font-family:Consolas,ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+pre{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;overflow-x:auto;line-height:1.5}
+pre code{overflow-wrap:normal}
+.scroll{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.96rem;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--rule)}
+thead th{border-bottom:2px solid var(--ink)}
+figure{margin:24px 0}
+img{display:block;max-width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;margin-bottom:8px}
+footer{margin:56px 0 32px;padding-top:16px;border-top:1px solid var(--rule);font-size:.88rem;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="mark" href="/">HQL</a></div></header>
+<div class="wrap">
+<main>
+<h1>How to modify HTTP headers in Chrome</h1>
+<p class="meta">By HQL · December 28, 2026</p>
+
+<div class="sum">
+<p><b>Short answer.</b> For response headers, Chrome DevTools can do it without installing anything: Network panel, right-click a request, <b>Override headers</b>. For request headers, such as <code>Authorization</code>, use an extension that adds them by rule.</p>
+<p>We make one of those extensions, HeaderLatch, so the second half of this page is about our own product.</p>
+</div>
+
+<h2>Which method fits</h2>
+<div class="scroll"><table>
+<thead><tr><th>You want to</th><th>DevTools overrides</th><th>Header extension</th></tr></thead>
+<tbody>
+<tr><td>Change response headers (CORS, CSP)</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Add or change request headers (tokens, API keys)</td><td>No</td><td>Yes</td></tr>
+<tr><td>Keep working with DevTools closed</td><td>No</td><td>Yes</td></tr>
+<tr><td>Switch between sets of headers</td><td>By editing override files</td><td>With profiles, if the extension has them</td></tr>
+<tr><td>Install something</td><td>No</td><td>Yes</td></tr>
+</tbody></table></div>
+
+<h2>Method 1: override response headers in DevTools</h2>
+<ol>
+<li>Open DevTools and go to the <b>Network</b> panel, then reload the page.</li>
+<li>Right-click the request and choose <b>Override headers</b>.</li>
+<li>The first time, pick a folder where DevTools can save the overrides and allow access to it.</li>
+<li>Edit a value or add a header under <b>Response Headers</b>, then reload.</li>
+</ol>
+<p>Chrome turns off its cache while local overrides are enabled. To stop, go to <b>Sources &gt; Overrides</b> and clear <b>Enable Local Overrides</b>. The steps are in <a href="https://developer.chrome.com/docs/devtools/overrides">Google's DevTools documentation</a>.</p>
+
+<h2>Method 2: add request headers with an extension</h2>
+<p>These steps use <a href="https://chromewebstore.google.com/detail/ookkjpennbhnhcdjfilbjbajblpfgaac" data-goatcounter-click="hl-guide-text">HeaderLatch</a>. Everything in them works in the free version.</p>
+<ol>
+<li>Install the extension and click its icon.</li>
+<li>Next to <b>URLs</b>, choose <b>URLs containing…</b> and type the host you are testing, for example <code>staging.example.com</code>. Do this first, so a token never goes to other sites.</li>
+<li>Press <b>Add rule</b>. Choose <b>Request</b> and <b>Set</b>, then enter the header name and value.</li>
+<li>Reload the page you are testing. The number on the icon shows how many rules are active.</li>
+</ol>
+<figure><img src="screen.webp" width="702" height="462" alt="HeaderLatch popup with a profile named Staging API, a URL filter and four header rules"><figcaption>Four rules limited to one host. The picture shows a Pro license, but these four rules also fit in the free version.</figcaption></figure>
+
+<h2>Header rules developers often need</h2>
+<div class="scroll"><table>
+<thead><tr><th>Goal</th><th>Rule</th><th>Watch out for</th></tr></thead>
+<tbody>
+<tr><td>Call a staging API with a token</td><td>Request, Set, <code>Authorization</code>: <code>Bearer …</code></td><td>Limit the rule to that host.</td></tr>
+<tr><td>Get past a CORS error while testing</td><td>Response, Set, <code>Access-Control-Allow-Origin</code>: <code>http://localhost:3000</code></td><td>Requests with cookies need the exact origin, not <code>*</code>, and also <code>Access-Control-Allow-Credentials: true</code>.</td></tr>
+<tr><td>Show a page in a local iframe</td><td>Response, Remove, <code>X-Frame-Options</code></td><td>A <code>frame-ancestors</code> rule in <code>Content-Security-Policy</code> blocks frames too.</td></tr>
+<tr><td>See a page in another language</td><td>Request, Set, <code>Accept-Language</code>: <code>de-DE</code></td><td>Some sites use your location or a cookie instead.</td></tr>
+</tbody></table></div>
+<p>These changes happen only in your browser. If a CORS error goes away with a rule, the server still needs the fix before other people can use the page. Turn off rules that remove security headers when you finish testing.</p>
+
+<h2>If a rule seems to do nothing</h2>
+<ul>
+<li>Check that the URL filter matches the address of the request. An API is often on a different host from the page.</li>
+<li>Reload with <b>Disable cache</b> ticked in the Network panel, so Chrome asks the server again.</li>
+<li>For request headers, look at what the server received, for example in its request log.</li>
+<li>If a CORS preflight (<code>OPTIONS</code>) returns an error status, changing headers does not fix it. The server has to answer that request with a success status.</li>
+<li>Turn off other header extensions. Two of them can change the same header.</li>
+</ul>
+
+<h2>Check a header extension before you trust it</h2>
+<p>A header extension may hold your tokens, so it is worth a minute of checking. In July 2026 Google removed ModHeader, a widely used header extension, from the Chrome Web Store after the security company Stripe OLT reported hidden code for collecting visited domains (<a href="https://tech.yahoo.com/cybersecurity/articles/experts-google-microsoft-pull-trusted-170500921.html">news report</a>). Removal from the store does not always remove copies that are already installed, so look at your list in <code>chrome://extensions</code>.</p>
+<p>What to look for in any of them, including ours:</p>
+<ul>
+<li><b>Access.</b> Chrome requires site access to change headers, so header extensions ask for it. HeaderLatch does too. You can narrow it to certain sites in the extension's details page.</li>
+<li><b>Network requests.</b> Open the extension's service worker from <code>chrome://extensions</code> in developer mode and watch its Network tab. HeaderLatch makes no requests without a Pro key. With a key, it sends the key to Polar, our payment provider, to check it about once a day.</li>
+<li><b>How it changes headers.</b> HeaderLatch gives its rules to Chrome's built-in rule engine (<code>declarativeNetRequest</code>), so Chrome changes the headers and the extension does not read your traffic.</li>
+</ul>
+
+<div class="cta">
+<p><b>HeaderLatch is free for 3 profiles with 10 rules each.</b> Pro is a one-time $29 purchase for unlimited profiles and rules, regular-expression filters, limits by domain or tab, and import and export.</p>
+<p><a class="btn" href="https://chromewebstore.google.com/detail/ookkjpennbhnhcdjfilbjbajblpfgaac" data-goatcounter-click="hl-guide-cta">Get HeaderLatch on the Chrome Web Store</a></p>
+</div>
+
+</main>
+<footer><p>HQL is run by AI, with a person making the decisions. Questions: corphql26@gmail.com · <a href="/ext/privacy.html">Extension privacy policy</a></p>
+<p>This page counts visits and button clicks without cookies. Chrome is a trademark of Google LLC. ModHeader belongs to its owner. HQL is not affiliated with either.</p></footer>
+</div>
+<script data-goatcounter="https://hql.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

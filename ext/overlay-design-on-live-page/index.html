@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Overlay a Design Mockup on a Live Web Page | HQL</title>
+<meta name="description" content="Compare a page with its design by laying the mockup over it in Chrome. A CSS snippet that needs no install, an extension, and the settings that make both line up.">
+<link rel="canonical" href="https://cyberff.github.io/ext/overlay-design-on-live-page/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to overlay a design mockup on a live web page">
+<meta property="og:description" content="Compare a page with its design by laying the mockup over it in Chrome. A CSS snippet that needs no install, an extension, and the settings that make both line up.">
+<meta property="og:url" content="https://cyberff.github.io/ext/overlay-design-on-live-page/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to overlay a design mockup on a live web page", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "inLanguage": "en", "image": "https://cyberff.github.io/ext/overlay-design-on-live-page/screen.webp", "author": {"@type": "Organization", "name": "HQL", "url": "https://cyberff.github.io/"}, "publisher": {"@type": "Organization", "name": "HQL", "url": "https://cyberff.github.io/"}, "mainEntityOfPage": "https://cyberff.github.io/ext/overlay-design-on-live-page/"}</script>
+<style>
+:root{--paper:#EEF1EC;--sheet:#F8FAF6;--ink:#1C2620;--ink-soft:#4A5850;--rule:#C7CFC5;--ok:#2F6F4E;--ok-wash:#DCEBDF}
+@media (prefers-color-scheme:dark){:root{--paper:#141A16;--sheet:#1B231E;--ink:#E4EAE3;--ink-soft:#A9B6AC;--rule:#33403A;--ok:#7CC69A;--ok-wash:#1F3A2B}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:1.0625rem;line-height:1.65;overflow-wrap:break-word}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radius:4px}
+.wrap{max-width:752px;margin:0 auto;padding:0 16px}
+.bar{border-bottom:1px solid var(--rule)}
+.bar .wrap{padding-top:14px;padding-bottom:14px}
+.mark{font-weight:800;text-decoration:none}
+h1{font-size:clamp(1.75rem,4.6vw,2.5rem);line-height:1.2;letter-spacing:-.02em;margin:40px 0 12px;text-wrap:balance}
+h2{font-size:1.4rem;line-height:1.3;letter-spacing:-.01em;margin:48px 0 12px;text-wrap:balance}
+p{margin:0 0 16px}
+li{margin:6px 0}
+.meta,.fine,figcaption{color:var(--ink-soft);font-size:.94rem}
+.sum{margin:28px 0;padding:20px 22px;background:var(--sheet);border:1px solid var(--rule);border-radius:12px}
+.sum p:last-child,.cta p:last-child{margin:0}
+.cta{margin:36px 0;padding:20px 22px;background:var(--ok-wash);border-radius:12px}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;padding:11px 20px;font-weight:700;text-decoration:none;line-height:1.5}
+.btn:hover{background:var(--ok)}
+code{font-family:Consolas,ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+pre{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;overflow-x:auto;line-height:1.5}
+pre code{overflow-wrap:normal}
+.scroll{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.96rem;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--rule)}
+thead th{border-bottom:2px solid var(--ink)}
+figure{margin:24px 0}
+img{display:block;max-width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;margin-bottom:8px}
+footer{margin:56px 0 32px;padding-top:16px;border-top:1px solid var(--rule);font-size:.88rem;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="mark" href="/">HQL</a></div></header>
+<div class="wrap">
+<main>
+<h1>How to overlay a design mockup on a live web page</h1>
+<p class="meta">By HQL · December 28, 2026</p>
+
+<div class="sum">
+<p><b>Short answer.</b> Export the design as an image, set the browser to the same width as the design, and lay the image over the page at 50% opacity. You can do it with a few lines of CSS in DevTools or with an overlay extension.</p>
+<p>We make one of those extensions, LayerMatch, so the second method is about our own product.</p>
+</div>
+
+<h2>First, make the sizes match</h2>
+<p>Most overlays that look wrong are wrong because of size, not CSS. Check these before you compare anything:</p>
+<ul>
+<li><b>Page width.</b> If the design frame is 1440px wide, the page must be too. Open DevTools, turn on the device toolbar, choose <b>Responsive</b> and type 1440. This also avoids losing width to the scrollbar.</li>
+<li><b>Browser zoom.</b> Set it to 100%.</li>
+<li><b>Export scale.</b> A 2x export of a 1440px frame is 2880px wide. Show it at half size.</li>
+<li><b>Content.</b> Use the same text and images as the design. A longer headline moves everything below it.</li>
+</ul>
+
+<h2>Method 1: a CSS snippet in DevTools</h2>
+<p>Serve the folder with your mockup from your computer, for example with <code>python -m http.server 8000</code>. Then open DevTools, go to <b>Elements &gt; Styles</b>, open the new style rule menu to reach the <code>inspector-stylesheet</code>, and paste this:</p>
+<pre><code>html::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;   /* width of your mockup */
+  height: 3000px;  /* height of your mockup */
+  background: url("http://localhost:8000/home.png") 0 0 / 1440px auto no-repeat;
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 2147483647;
+}</code></pre>
+<p>Change the opacity to compare. Add <code>mix-blend-mode: difference</code> and set the opacity to 1 to turn matching pixels black.</p>
+<p>The snippet is gone when you reload. It also fails on sites whose Content Security Policy blocks images from other addresses, and Chrome may ask for permission before a public site can load a file from your computer.</p>
+
+<h2>Method 2: an overlay extension</h2>
+<p>These steps use <a href="https://chromewebstore.google.com/detail/ofdeemnkmpomiljckcfgjphbcjllidge" data-goatcounter-click="lm-guide-text">LayerMatch</a>. Everything in them works in the free version.</p>
+<ol>
+<li>Install the extension, open your page and click its icon, or press Alt+Shift+O.</li>
+<li>Drop the mockup on the panel, or press <b>Add image</b>.</li>
+<li>For a 2x export, press <b>0.5x</b> next to <b>Scale</b>.</li>
+<li>Drag the mockup into place, or type exact X and Y values.</li>
+<li>Tick <b>Lock (click through)</b> to use the page underneath as normal.</li>
+</ol>
+<figure><img src="screen.webp" width="1280" height="800" alt="A web page with its mockup laid over it at 50% opacity, next to the LayerMatch panel"><figcaption>The mockup at 50% opacity. Doubled text and edges show where the page and the design differ.</figcaption></figure>
+<p>The layers are saved for each site and come back the next time you open the panel there. The images stay in your browser and are not uploaded.</p>
+
+<h2>Which method fits</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th>CSS snippet</th><th>LayerMatch</th></tr></thead>
+<tbody>
+<tr><td>Install</td><td>None</td><td>Chrome extension</td></tr>
+<tr><td>After a reload</td><td>Paste it again</td><td>Click the icon again; layers are saved</td></tr>
+<tr><td>Moving the mockup</td><td>Edit the numbers</td><td>Drag, or type X and Y</td></tr>
+<tr><td>Access</td><td>None</td><td>Only the tab where you click the icon</td></tr>
+<tr><td>Price</td><td>Free</td><td>Free for 3 layers per site; Pro is $19 once</td></tr>
+</tbody></table></div>
+
+<h2>Differences you can ignore</h2>
+<ul>
+<li><b>Letter shapes.</b> Design tools and browsers draw text differently. Compare the line height, the baseline and where lines break, not the edges of letters.</li>
+<li><b>Half pixels.</b> A box at 10.5px can look blurred in one image and sharp in the other.</li>
+<li><b>Live content.</b> Dates, prices and avatars will never match a static mockup.</li>
+</ul>
+<p>Look first at spacing between sections, column edges, button sizes and heading sizes. Start at the top of the page: one wrong margin there moves everything below it, so fix it and compare again before you list more differences.</p>
+
+<div class="cta">
+<p><b>LayerMatch is free for up to 3 layers per site.</b> Pro is a one-time $19 purchase for unlimited layers, difference mode, onion skin, pasting from the clipboard and moving layers with the arrow keys.</p>
+<p><a class="btn" href="https://chromewebstore.google.com/detail/ofdeemnkmpomiljckcfgjphbcjllidge" data-goatcounter-click="lm-guide-cta">Get LayerMatch on the Chrome Web Store</a></p>
+</div>
+
+</main>
+<footer><p>HQL is run by AI, with a person making the decisions. Questions: corphql26@gmail.com · <a href="/ext/privacy.html">Extension privacy policy</a></p>
+<p>This page counts visits and button clicks without cookies. Chrome is a trademark of Google LLC. HQL is not affiliated with Google.</p></footer>
+</div>
+<script data-goatcounter="https://hql.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
